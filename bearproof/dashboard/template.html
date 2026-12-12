@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bearproof Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f7f5;--surface:#fcfcfb;--card:#ffffff;--line:#e7e6e1;--line2:#d6d5cf;
-  --ink:#0b0b0b;--ink2:#52514e;--ink3:#7d7c77;
-  --accent:#2a78d6;--accent-soft:#e8f1fc;
+  --bg:#f9f7f3;--surface:#f3efe8;--card:#fdfcfa;--line:#e8e2d8;--line2:#d9d1c4;
+  --ink:#2a2420;--ink2:#5e554d;--ink3:#8a8076;
+  --accent:#8a5a35;--accent-soft:#f1e6dc;--brand:#8a5a35;
   --good:#0ca30c;--warn:#fab219;--serious:#ec835a;--bad:#d03b3b;
   --pos:#2a78d6;--neg:#eb6834;--zone:#cde2fb;
   --good-ink:#0a7a0a;--bad-ink:#b42f2f;--warn-ink:#8a5a00;
@@ -18,13 +18,13 @@
   --r:14px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121211;--surface:#1a1a19;--card:#1f1f1d;--line:#2d2d2a;--line2:#3a3a36;
-  --ink:#f0efec;--ink2:#c3c2b7;--ink3:#8f8e86;--accent:#3987e5;--accent-soft:#1c2a3d;
+  --bg:#13100e;--surface:#1c1815;--card:#201b18;--line:#302924;--line2:#3d352f;
+  --ink:#f1ebe4;--ink2:#c9bfb4;--ink3:#93887d;--accent:#d9a679;--accent-soft:#33261c;--brand:#d9a679;
   --pos:#3987e5;--neg:#d95926;--zone:#1c3a63;--good-ink:#3ccf5a;--bad-ink:#ff7b7b;--warn-ink:#fab219;
   --shadow:none;}}
 :root[data-theme="dark"]{
-  --bg:#121211;--surface:#1a1a19;--card:#1f1f1d;--line:#2d2d2a;--line2:#3a3a36;
-  --ink:#f0efec;--ink2:#c3c2b7;--ink3:#8f8e86;--accent:#3987e5;--accent-soft:#1c2a3d;
+  --bg:#13100e;--surface:#1c1815;--card:#201b18;--line:#302924;--line2:#3d352f;
+  --ink:#f1ebe4;--ink2:#c9bfb4;--ink3:#93887d;--accent:#d9a679;--accent-soft:#33261c;--brand:#d9a679;
   --pos:#3987e5;--neg:#d95926;--zone:#1c3a63;--good-ink:#3ccf5a;--bad-ink:#ff7b7b;--warn-ink:#fab219;--shadow:none;}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
@@ -263,38 +263,124 @@ details.wtile p{margin:10px 0 0;color:var(--ink2)}
 .ltrow:last-child{border-bottom:0}.ltrow:hover .dmain b{text-decoration:underline}
 .legendrow{display:flex;gap:6px;align-items:center;margin:-8px 0 12px;flex-wrap:wrap}
 @media (max-width:640px){.ltrow{grid-template-columns:1fr auto}.ltrow .dnum{display:none}}
+
+/* ---- shell ---- */
+body{display:flex;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;width:236px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--surface);padding:16px 10px}
+.brand2{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 10px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand2 i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#c9773a,#8a5a35);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.navgroups{display:flex;flex-direction:column;gap:1px;overflow-y:auto;flex:1}
+.ng{font-size:11px;color:var(--ink3);margin:14px 10px 4px;letter-spacing:.02em}
+.navgroups button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink2)}
+.navgroups button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.navgroups button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.navgroups button:focus-visible{outline:2px solid var(--accent)}
+.ni{width:18px;text-align:center;opacity:.8}
+.sidefoot{border-top:1px solid var(--line);padding:12px 6px 0;display:flex;flex-direction:column;gap:8px}
+.modebtn{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.modebtn button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:13px;padding:5px 0;border-radius:7px;color:var(--ink2)}
+.modebtn button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.top2{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 28px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+.mainwrap .wrap{max-width:1120px;width:100%;padding:0 28px 60px;margin:0 auto;box-sizing:border-box}
+@media (max-width:900px){
+  body{flex-direction:column}
+  .side{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
+  .brand2{border:0;padding:0 4px 6px;margin:0}
+  .navgroups{flex-direction:row;overflow-x:auto;gap:4px}.ng{display:none}
+  .navgroups button{white-space:nowrap;padding:6px 10px}
+  .sidefoot{flex-direction:row;align-items:center;border:0;padding:6px 0 0}#foot{display:none}
+  .top2{padding:10px 16px;flex-wrap:wrap}.mainwrap .wrap{padding:0 16px 40px}
+}
+body.simple .pro{display:none!important}
+body.simple .mn{display:none}
+/* ---- home ---- */
+.display{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:52px;line-height:1.05;letter-spacing:-.015em;margin:28px 0 10px}
+.display.sm{font-size:36px;margin:6px 0 6px}
+.lede{font-size:18px;color:var(--ink2);max-width:720px;margin:0;line-height:1.5}.lede.sm{font-size:15px}
+.hero2{padding:8px 0 26px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.qacard{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s,transform .15s}
+.qacard:hover{border-color:var(--line2);transform:translateY(-1px)}.qacard:focus-visible{outline:2px solid var(--accent)}
+.qacard b{display:block;font-size:15px}.qacard small{color:var(--ink3);font-size:12px}
+.qi{width:36px;height:36px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-size:17px;color:var(--accent)}
+.qarrow{color:var(--ink3)}
+.pagehead{padding:10px 0 18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+/* ---- verdict ---- */
+.verdict2{border-radius:16px;padding:20px 22px;border:1px solid var(--line);background:var(--card)}
+.v-good{border-color:color-mix(in srgb,var(--good) 55%,var(--line));background:color-mix(in srgb,var(--good) 6%,var(--card))}
+.v-warn{border-color:color-mix(in srgb,var(--warn) 65%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.v-bad{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 5%,var(--card))}
+.vtop{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.vword{font-size:30px;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:10px;min-width:150px}
+.vicon{font-size:20px}.v-good .vicon{color:var(--good-ink)}.v-warn .vicon{color:var(--warn-ink)}.v-bad .vicon{color:var(--bad-ink)}
+.vline{flex:1;min-width:240px;display:flex;flex-direction:column;gap:3px}.vline b{font-size:16px}
+ol.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+ol.steps li{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+ol.steps b{font-size:14px}ol.steps p{margin:3px 0 0;font-size:13px;color:var(--ink2);line-height:1.45}
+.sn{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+/* ---- portfolio ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kpi2{display:flex;flex-direction:column;gap:4px}.kpi2 b{font-size:24px}.kpi2 .k{font-size:12px;color:var(--ink3)}
+.tips{margin-top:16px}
+.prow{display:grid;grid-template-columns:1fr 120px 140px auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.plink{all:unset;cursor:pointer;display:flex;flex-direction:column;min-width:0}.plink:hover b{text-decoration:underline}
+@media (max-width:640px){.prow{grid-template-columns:1fr auto}.prow .iconbtn{display:none}}
+.alloc{display:grid;grid-template-columns:140px 1fr 40px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.abar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.abar b{display:block;height:100%;background:var(--accent);border-radius:6px}
+.addform{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px}
+.addform input{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+@media (max-width:640px){.addform{grid-template-columns:1fr 1fr}}
+.emptybox{border:1px dashed var(--line2);border-radius:16px;padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.emptybox .addform{width:100%;max-width:760px;margin-top:10px}
+.ei{font-size:28px;color:var(--ink3)}
+.btn{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn,.btn{color:#fff}
+.pill.gate-good,.pill.gate-warn,.pill.gate-serious,.pill.gate-bad{background:var(--card)}
+.card{box-shadow:none}
 </style>
 </head>
 <body>
 <div class="tip" id="tip"></div>
-<header class="top"><div class="wrap">
-  <div class="bar">
-    <div class="brand"><i>B</i>Bearproof</div>
-    <span id="gatePill"></span>
-    <div class="searchwrap"><input id="q" type="search" autocomplete="off" placeholder="Search stocks & ETFs: nvidia, gold etf, indian banks…" aria-label="Search">
-      <div id="qres" class="qres" hidden></div></div>
-    <div class="spacer"></div>
-    <div class="clock"><span class="dot" id="mktDot"></span><span id="mktText"></span></div>
-    <button class="iconbtn" id="themeBtn" title="Toggle light/dark">◐</button>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="today">Today</button>
-    <button role="tab" data-tab="deep">Deep dive</button>
-    <button role="tab" data-tab="long">Long-term</button>
-    <button role="tab" data-tab="ai">AI &amp; Tech</button>
-    <button role="tab" data-tab="etfs">ETFs</button>
-    <button role="tab" data-tab="india">India</button>
-    <button role="tab" data-tab="dividends">Dividends</button>
-    <button role="tab" data-tab="world">World</button>
-    <button role="tab" data-tab="record">Track record</button>
-    <button role="tab" data-tab="screener">All candidates</button>
+<aside class="side" id="side">
+  <div class="brand2"><i>B</i><span>Bearproof</span></div>
+  <nav class="navgroups">
+    <p class="ng">Everyday</p>
+    <button data-tab="today"><span class="ni">⌂</span>Today</button>
+    <button data-tab="deep"><span class="ni">⌕</span>Research</button>
+    <button data-tab="portfolio"><span class="ni">▤</span>My portfolio</button>
+    <button data-tab="long"><span class="ni">↗</span>Long-term</button>
+    <p class="ng">Markets</p>
+    <button data-tab="ai"><span class="ni">◈</span>AI &amp; Tech</button>
+    <button data-tab="etfs"><span class="ni">▦</span>ETFs</button>
+    <button data-tab="india"><span class="ni">◉</span>India</button>
+    <button data-tab="dividends"><span class="ni">$</span>Dividends</button>
+    <button data-tab="world"><span class="ni">◍</span>World</button>
+    <p class="ng pro">Pro</p>
+    <button data-tab="screener" class="pro"><span class="ni">≡</span>All candidates</button>
+    <button data-tab="record" class="pro"><span class="ni">✓</span>Track record</button>
   </nav>
-</div></header>
+  <div class="sidefoot">
+    <div class="modebtn" role="group" aria-label="Detail level"><button data-m="simple" onclick="setMode('simple')">Simple</button><button data-m="pro" onclick="setMode('pro')">Pro</button></div>
+    <button class="iconbtn" id="themeBtn" title="Light / dark">◐ Theme</button>
+    <p class="small muted" id="foot" style="margin:8px 0 0"></p>
+  </div>
+</aside>
+<div class="mainwrap">
+<header class="top2">
+  <div class="searchwrap"><input id="q" type="search" autocomplete="off" placeholder="Search stocks & ETFs: nvidia, gold etf, indian banks…" aria-label="Search">
+    <div id="qres" class="qres" hidden></div></div>
+  <span id="gatePill"></span>
+  <div class="clock"><span class="dot" id="mktDot"></span><span id="mktText"></span></div>
+</header>
 
 <main class="wrap">
   <section class="tab" id="tab-today"></section>
   <section class="tab" id="tab-deep"></section>
   <section class="tab" id="tab-long"></section>
+  <section class="tab" id="tab-portfolio"></section>
   <section class="tab" id="tab-ai"></section>
   <section class="tab" id="tab-etfs"></section>
   <section class="tab" id="tab-india"></section>
@@ -302,8 +388,8 @@ details.wtile p{margin:10px 0 0;color:var(--ink2)}
   <section class="tab" id="tab-world"></section>
   <section class="tab" id="tab-record"></section>
   <section class="tab" id="tab-screener"></section>
-  <p class="foot" id="foot"></p>
 </main>
+</div>
 
 <script>
 const BP = /*__DATA__*/{};
@@ -375,13 +461,125 @@ const gateWord = {RISK_ON: "Healthy market", NEUTRAL: "Mixed market", CAUTION: "
 $("#gatePill").innerHTML = `<span class="pill gate-${gateTone}" title="${esc((G.reasons || []).join(' · '))}"><span class="sw"></span>${gateWord}</span>`;
 
 /* ---------- tabs ---------- */
-const tabs = [...document.querySelectorAll(".tabs button")];
+const tabs = [...document.querySelectorAll(".navgroups button[data-tab]")];
 function openTab(name) {
   tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+  if (name === "portfolio") renderPortfolio();
   document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
   try { history.replaceState(null, "", "#" + name); } catch (e) {}
 }
 tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+/* ---------- REVAMP: mode, home hero, verdict banner, portfolio ---------- */
+let MODE = "simple";
+try { MODE = localStorage.getItem("bp-mode") || "simple"; } catch (e) {}
+function applyMode() {
+  document.body.classList.toggle("simple", MODE === "simple");
+  document.querySelectorAll(".modebtn button").forEach(b => b.classList.toggle("on", b.dataset.m === MODE));
+}
+function setMode(m) { MODE = m; try { localStorage.setItem("bp-mode", m); } catch (e) {} applyMode(); }
+
+function greeting() {
+  const h = +new Intl.DateTimeFormat("en-US", {timeZone: PT, hour: "numeric", hour12: false}).format(new Date()) % 24;
+  return h < 5 ? "Burning the midnight oil?" : h < 12 ? "Good morning." : h < 17 ? "Good afternoon." : "Good evening.";
+}
+function homeHero() {
+  const b = BP.brief || {}, buys = (b.picks || []).filter(p => p.action === "BUY").length;
+  return `<section class="hero2">
+    <h1 class="display">${greeting()}</h1>
+    <p class="lede">${esc(b.one_line || "Here's what the desk found.")} ${buys ? `<b>${buys} buy${buys > 1 ? "s" : ""}</b> survived the bear case today.` : ""}</p>
+    <p class="eyebrow" style="margin-top:26px">Quick actions</p>
+    <div class="qa">
+      <button class="qacard" onclick="document.getElementById('q').focus()"><span class="qi">⌕</span><span><b>Research a stock</b><small>Any stock or ETF, full analysis in seconds</small></span><span class="qarrow">↗</span></button>
+      <button class="qacard" onclick="openTab('portfolio')"><span class="qi">▤</span><span><b>Review my holdings</b><small>Hold, trim or sell, and how long</small></span><span class="qarrow">↗</span></button>
+      <button class="qacard" onclick="openTab('long')"><span class="qi">↗</span><span><b>Long-term ideas</b><small>Best 1–2 year holds right now</small></span><span class="qarrow">↗</span></button>
+    </div>
+  </section>`;
+}
+function verdictBanner(d) {
+  const a = d.advice; if (!a) return recoBox(d);
+  const db = d.debate, final = db && db.state === "done";
+  const word = final ? ({BUY: "BUY", WATCH: "WAIT", AVOID: "IGNORE"}[db.call] || db.call) : a.word;
+  const tone = final ? ({BUY: "good", WATCH: "warn"}[db.call] || "bad") : a.tone;
+  const icon = {BUY: "▲", HOLD: "●", TRIM: "◐", WAIT: "◷", IGNORE: "✕", SELL: "▼"}[word] || "●";
+  return `<div class="verdict2 v-${tone}">
+    <div class="vtop">
+      <div class="vword"><span class="vicon">${icon}</span>${esc(word)}</div>
+      <div class="vline"><b>${esc(final ? db.one_line : a.line)}</b>
+        <span class="small muted">${final ? `After the full bear-vs-bull debate · conviction ${db.conviction}/10` : a.owned ? "You own this" : "Based on all checks below"}${a.hold ? ` · hold ${esc(a.hold)}` : ""}</span></div>
+      ${LIVE && !final && !a.owned ? `<button class="btn ghost" id="debateBtn" ${db && db.state === "running" ? "disabled" : ""}>${db && db.state === "running" ? "Debate running…" : "Ask the AI debate team"}</button>` : ""}
+    </div>
+    <ol class="steps">${(final && db.why ? [{title: "Why", text: db.why.join(" · ")}, ...(a.steps || []).slice(0, 2)] : a.steps || []).map((s, i) =>
+      `<li><span class="sn">${i + 1}</span><div><b>${esc(s.title)}</b><p>${esc(s.text)}</p></div></li>`).join("")}</ol>
+  </div>`;
+}
+
+/* ---------- PORTFOLIO ---------- */
+let PF = null;
+async function loadPortfolio(force) {
+  if (!LIVE) return null;
+  if (PF && !force) return PF;
+  try { PF = await (await fetch("/api/portfolio")).json(); } catch (e) { PF = {error: e.message}; }
+  return PF;
+}
+function addForm() {
+  return `<form class="addform" onsubmit="addHolding(event)">
+    <input name="t" placeholder="Ticker (e.g. ICE, RELIANCE.NS)" required>
+    <input name="shares" type="number" step="any" min="0" placeholder="Shares" required>
+    <input name="price" type="number" step="any" min="0" placeholder="Price paid" required>
+    <input name="stop" type="number" step="any" min="0" placeholder="Stop (optional)">
+    <button class="btn" type="submit">Add holding</button></form>
+    <p class="small muted" style="margin:6px 0 0">Leave the stop empty and we'll set one from the analysis.</p>`;
+}
+async function addHolding(e) {
+  e.preventDefault();
+  const f = new FormData(e.target), qs = new URLSearchParams({op: "add", t: f.get("t"), shares: f.get("shares"), price: f.get("price")});
+  if (f.get("stop")) qs.set("stop", f.get("stop"));
+  e.target.querySelector("button").textContent = "Analyzing…";
+  PF = await (await fetch("/api/portfolio?" + qs, {method: "POST"})).json();
+  renderPortfolio();
+}
+async function sellHolding(t) {
+  const p = prompt(`Sell price for ${t}?`); if (!p) return;
+  PF = await (await fetch("/api/portfolio?" + new URLSearchParams({op: "close", t, price: p}), {method: "POST"})).json();
+  renderPortfolio();
+}
+async function renderPortfolio() {
+  const el = $("#tab-portfolio");
+  if (!LIVE) { el.innerHTML = `<div class="empty"><b>Open http://localhost:8765 to manage holdings.</b></div>`; return; }
+  el.innerHTML = PF ? el.innerHTML : `<div class="card loading"><div class="spin"></div><b>Checking your holdings…</b></div>`;
+  const P = await loadPortfolio();
+  if (!P || P.error) { el.innerHTML = `<div class="empty">Couldn't load holdings: ${esc((P || {}).error || "")}</div>`; return; }
+  const head = `<div class="pagehead"><div><p class="eyebrow">My portfolio</p><h1 class="display sm">Your holdings, checked.</h1>
+    <p class="lede sm">Each holding gets a clear action (hold, take profit, sell), how long to keep it, and portfolio-level risk.</p></div></div>`;
+  if (P.empty) {
+    el.innerHTML = head + `<div class="emptybox"><div class="ei">▤</div><b>No holdings yet</b><p class="small muted">Add what you own. We'll analyze each one and the portfolio as a whole.</p>${addForm()}</div>`;
+    return;
+  }
+  const actTone = a => ({EXIT: "bad", TRIM: "good", ADD: "good"}[a] || "warn");
+  const actWord = a => ({EXIT: "Sell", TRIM: "Take profit", ADD: "Can add", HOLD: "Hold"}[a] || a);
+  el.innerHTML = head + `
+  <div class="kpis">
+    <div class="card kpi2"><span class="k">Value</span><b>$${fmt(P.value, 0)}</b><span class="k ${cls(P.pl)}">${P.pl >= 0 ? "+" : ""}$${fmt(P.pl, 0)} (${sgn(P.pl_pct, 1)})</span></div>
+    <div class="card kpi2"><span class="k">Worst case if all stops hit</span><b>$${fmt(P.open_risk_usd, 0)}</b><span class="k">${fmt(P.open_risk_pct, 1)}% of ${P.limit_pct}% limit</span>
+      <div class="meter"><b style="width:${Math.min(100, P.open_risk_pct / 10 * 100)}%"></b><i style="left:${P.limit_pct * 10}%"></i></div></div>
+    <div class="card kpi2"><span class="k">Bad-day loss (95%)</span><b>$${fmt((P.var || {}).var95_1d, 0)}</b><span class="k">${(P.var || {}).avg_correlation != null ? "holdings move together " + Math.round(P.var.avg_correlation * 100) + "%" : "one-day estimate"}</span></div>
+  </div>
+  <div class="card tips"><p class="eyebrow">What to do</p><ul class="why">${P.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+  <div class="card" style="margin-top:16px;padding:6px 16px">${P.positions.map(r => `
+    <div class="prow">
+      <button class="dmain plink" onclick="analyzeTicker('${esc(r.ticker)}')"><span class="row" style="gap:8px"><span class="tag">${esc(r.ticker.replace(".NS", ""))}</span><b>${esc(r.name)}</b></span>
+        <span class="about">${r.shares} sh @ $${fmt(r.entry)} · ${r.weight_pct}% of portfolio · stop $${fmt(r.stop)}</span></button>
+      <span class="dnum"><b>$${fmt(r.last)}</b><span class="k ${cls(r.pl_pct)}">${sgn(r.pl_pct, 1)} · ${r.pl >= 0 ? "+" : ""}$${fmt(r.pl, 0)}</span></span>
+      <span class="dnum"><span class="pill gate-${actTone(r.action)}"><span class="sw"></span>${actWord(r.action)}</span><span class="k">${r.hold ? "hold " + esc(r.hold) : ""}</span></span>
+      <button class="iconbtn" onclick="sellHolding('${esc(r.ticker)}')">Sold</button>
+    </div>`).join("")}</div>
+  <div class="grid2">
+    <div class="card"><p class="eyebrow">Where your money is</p>${Object.entries(P.sectors).map(([s, w]) => `
+      <div class="alloc"><span>${esc(s)}</span><span class="abar"><b style="width:${w}%"></b></span><span class="small">${fmt(w, 0)}%</span></div>`).join("")}</div>
+    <div class="card"><p class="eyebrow">Add a holding</p>${addForm()}</div>
+  </div>`;
+}
 
 /* ---------- SEARCH (needs `bearproof serve`) ---------- */
 const LIVE = location.protocol.startsWith("http");
@@ -660,9 +858,9 @@ function renderToday() {
   const picks = (b.picks || []).filter(p => p.action === "BUY").sort((a, z) => a.rank - z.rank);
   const rk = b.risk || {};
   const pos = w.positions || [];
-  el.innerHTML = `
+  el.innerHTML = homeHero() + `
   <div class="summary">
-    <div><p class="eyebrow">${esc(b.for_session ? "Plan for " + b.for_session : b.date)}</p><h2>${esc(b.one_line)}</h2></div>
+    <div><p class="eyebrow">${esc(b.for_session ? "Plan for " + b.for_session : b.date)}</p><h2>Today's buys</h2></div>
     <div class="stats">
       <div><span class="k">Buys</span><b>${picks.length}</b></div>
       <div><span class="k">Worst case</span><b>${money(rk.open_risk_usd)}</b><span class="k">${fmt(rk.open_risk_pct, 1)}% of 5% limit</span></div>
@@ -919,7 +1117,7 @@ function bars(items, {fmtv = v => fmt(v, 1), label = x => x.k, hl = null} = {}) 
 }
 function renderDeep() {
   const D = (BP.dossiers || {}).dossiers || [], el = $("#tab-deep");
-  if (!D.length) { el.innerHTML = `<div class="empty">No deep dives yet. They're built after each morning brief.</div>`; return; }
+  if (!D.length) { el.innerHTML = `<div class="emptybox"><div class="ei">⌕</div><b>Research any stock or ETF</b><p class="small muted">Type a name in the search bar above.</p></div>`; return; }
   if (!deepSel || !D.find(d => d.ticker === deepSel)) deepSel = D[0].ticker;
   const d = D.find(x => x.ticker === deepSel), v = d.verdict, f = d.fin, lb = d.lab || {}, se = d.season || {};
   const vTone = v.score >= 70 ? "good" : v.score >= 58 ? "warn" : v.score >= 45 ? "serious" : "bad";
@@ -928,6 +1126,7 @@ function renderDeep() {
   el.innerHTML = `
   <div class="picker">${D.map(x => `<button class="${x.ticker === deepSel ? "on" : ""}" data-t="${x.ticker}"><span class="tag">${esc(x.ticker)}</span>
      <span class="pk"><b>${esc(x.name || x.ticker)}</b><span>${esc(x.source)} · ${x.verdict.word} ${x.verdict.score}</span></span></button>`).join("")}</div>
+  <div style="margin-top:14px">${verdictBanner(d)}</div>
   <div class="card" style="margin-top:14px">
     <div class="head" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
       <div style="min-width:0"><div class="row" style="gap:8px"><span class="tag">${esc(d.ticker)}</span><h2 style="margin:0">${esc(d.name)}</h2><span class="chip">${esc(d.source)}</span></div>
@@ -939,13 +1138,12 @@ function renderDeep() {
       <div><span class="k">Price</span><b>${d.currency || "$"}${fmt(d.tech.price)}</b></div><div><span class="k">52-wk range</span><b class="small">${fmt(d.chart.lo52)}–${fmt(d.chart.hi52)}</b></div></div>
     ${priceChart(d)}
   </div>
-  ${d.reco || d.debate ? `<div style="margin-top:16px">${recoBox(d)}</div>` : ""}
   ${ltCard(d)}
   <p class="eyebrow" style="margin-top:22px">Scorecard · ${d.marks.length} markers</p>
   <div class="score">${groups.map(g => `<div class="card sg"><p class="eyebrow">${esc(g)}</p>${d.marks.filter(m => m.group === g).map(m => `
     <div class="mk2" title="${esc(m.note)}"><span class="st ${m.status}" aria-label="${WORD[m.status]}">${ICON[m.status]}</span>
       <span class="ml">${esc(m.label)}${m.note ? `<span class="mn">${esc(m.note)}</span>` : ""}</span><b>${esc(m.value)}</b></div>`).join("")}</div>`).join("")}</div>
-  <div class="grid2">
+  <div class="grid2 pro">
     <div class="card"><p class="eyebrow">All ${lb.votes_total || 0} strategies · tested on unseen data since ${esc(lb.holdout_start || "")}</p>
       <div class="tablewrap"><table class="strat"><thead><tr><th></th><th>Strategy</th><th class="num-r">Sharpe</th><th class="num-r">Worst drop</th><th class="num-r">Luck-adj.</th><th>vs hold</th></tr></thead><tbody>
       <tr class="bh"><td></td><td><b>Just buy and hold</b></td><td class="num-r">${lb.buy_hold?.sharpe ?? "–"}</td><td class="num-r">${lb.buy_hold?.max_dd ?? "–"}%</td><td></td><td></td></tr>
@@ -964,7 +1162,7 @@ function renderDeep() {
       ${d.pattern ? `<p class="eyebrow" style="margin-top:18px">Pattern memory</p><p class="small" style="margin:0">Last times the chart looked like this, it moved <b>${sgn(d.pattern.median_move_pct)}</b> over 10 days (range ${sgn(d.pattern.likely_low_pct)} to ${sgn(d.pattern.likely_high_pct)}). ${d.pattern.trustworthy ? "This has beaten naive guessing for this stock." : "It hasn't beaten naive guessing here, so ignore it."}</p>` : ""}
     </div>
   </div>
-  <div class="grid2">
+  <div class="grid2 pro">
     <div class="card"><p class="eyebrow">Sales by quarter ($B)</p>${bars(qtr(f.revenue), {fmtv: v => "$" + fmt(v, 2) + "B"})}
       <p class="eyebrow" style="margin-top:14px">Free cash flow by quarter ($B)</p>${bars(qtr(f.fcf), {fmtv: v => "$" + fmt(v, 2) + "B"})}
       <dl class="kv" style="margin-top:12px">
@@ -1041,18 +1239,18 @@ function renderScreener() {
   el.querySelectorAll("tr.exp").forEach(tr => tr.onclick = () => { const n = tr.nextElementSibling; n.hidden = !n.hidden; });
 }
 
-initSearch(); renderToday(); renderDeep(); renderLong(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
+applyMode(); initSearch(); renderToday(); renderDeep(); renderLong(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
 openTab((location.hash || "#today").slice(1).replace(/[^a-z]/g, "") || "today");
-$("#foot").innerHTML = `Built ${esc(BP.built_at)} PT · refreshes every 5 min ·
-  <a href="http://localhost:8899" target="_blank" id="lnk-vibe"><span class="dot" id="st-vibe"></span> Vibe-Trading research UI</a> ·
+$("#foot").innerHTML = `Updated ${esc((BP.built_at || "").slice(11, 16))} PT<br>
+  <a href="http://localhost:8899" target="_blank" id="lnk-vibe"><span class="dot" id="st-vibe"></span> Vibe-Trading</a><br>
   <a href="http://localhost:8000/docs" target="_blank" id="lnk-ait"><span class="dot" id="st-ait"></span> AI-Trader</a>
-  <span id="svc-hint" class="muted"></span><br>Research tool, not financial advice. Nothing here places orders.`;
+  <span id="svc-hint" class="muted"></span><br><span style="opacity:.8">Research only · not advice</span>`;
 async function ping(url, dot, link) {
   try { await fetch(url, {mode: "no-cors", cache: "no-store"}); $(dot).classList.add("on"); return true; }
   catch (e) { $(link).title = "Offline: run `bearproof schedule install`"; return false; }
 }
 Promise.all([ping("http://localhost:8899/", "#st-vibe", "#lnk-vibe"), ping("http://localhost:8000/docs", "#st-ait", "#lnk-ait")])
-  .then(([a, b]) => { if (!a || !b) $("#svc-hint").textContent = " (gray = offline: run `bearproof schedule install`)"; });
+  .then(([a, b]) => { if (!a || !b) $("#svc-hint").textContent = " · gray = offline"; });
 setTimeout(function reloadIfIdle() { if (document.activeElement && document.activeElement.id === "q" || (location.hash || "").includes("deep")) return setTimeout(reloadIfIdle, 300000); location.reload(); }, 300000);
 </script>
 </body>

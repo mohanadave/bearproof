@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import horizons, lab, patterns, quant, risk as risk_mod
+from . import advice, horizons, lab, patterns, quant, risk as risk_mod
 from .config import DATA, PORTFOLIO_FILE, load_config, read_json, stamp, write_json
 from .data import about, download, etf_about, frame, short_name
 from .indicators import phases, rsi
@@ -399,6 +399,11 @@ def build_one(tk: str, px: pd.DataFrame, spy: pd.Series, cfg: dict, gate: dict, 
         d["longterm"] = dict(error=str(e)[:120])
     d["marks"] = scorecard(d)
     d["verdict"] = verdict(d["marks"])
+    try:
+        ba = (plan_in or {}).get("action") or {"Buy": "BUY", "Watch": "WATCH"}.get(source)
+        advice.enrich(d, gate, ba)
+    except Exception as e:
+        d["advice"] = dict(word="–", tone="warn", line=f"advice unavailable: {str(e)[:80]}", steps=[])
     return d
 
 

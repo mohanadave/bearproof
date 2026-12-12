@@ -187,7 +187,9 @@ def analyze(t: str, force: bool = False) -> dict:
     if d is None:
         return dict(error=f"Not enough history to analyze {t} (needs ~1.5 years)")
     d["currency"] = "₹" if india else "$"
-    d["reco"] = recommendation(d, gate)
+    from . import advice
+    d.pop("advice", None); d.pop("reco", None)
+    advice.enrich(d, gate)
     debate = read_json(ADHOC / f"debate_{t}.json")
     if debate:
         d["debate"] = debate
@@ -210,6 +212,44 @@ def start_debate(t: str) -> dict:
                       "--model", cfg.get("claude_model", "claude-opus-5-5")], cwd=C.REPO,
                      stdout=log.open("w"), stderr=subprocess.STDOUT, start_new_session=True)
     return read_json(status)
+
+
+def edit_portfolio(q: dict) -> dict:
+    """op=add&t=ICE&shares=7&price=179.1[&stop=172.26]  |  op=close&t=ICE&price=193.4"""
+    pf = read_json(C.PORTFOLIO_FILE, {"positions": [], "watchlist": [], "closed": []}) or {}
+    t = (q.get("t") or "").strip().upper()
+    if not t:
+        return dict(error="ticker required")
+    if q.get("op") == "close":
+        price = float(q.get("price") or 0)
+        keep = []
+        for p in pf.get("positions", []):
+            if p["ticker"] == t:
+                pf.setdefault("closed", []).append(dict(p, exit=price, closed=C.now_pt().date().isoformat(),
+                                                        pl=round((price - p["entry"]) * p["shares"], 2)))
+            else:
+                keep.append(p)
+        pf["positions"] = keep
+    else:
+        shares, price = float(q.get("shares") or 0), float(q.get("price") or 0)
+        if shares <= 0 or price <= 0:
+            return dict(error="shares and price must be positive")
+        stop = float(q["stop"]) if q.get("stop") else None
+        plan = next((w for w in pf.get("watchlist", []) if w["ticker"] == t), {})
+        if stop is None:
+            stop = plan.get("stop")
+        if stop is None:
+            d = analyze(t)
+            lt = (d.get("longterm") or {}).get("plan") or {}
+            stop = lt.get("stop") or (d.get("plan") or {}).get("stop_loss") or round(price * 0.92, 2)
+            plan = dict(target1=(d.get("plan") or {}).get("target1"), target2=(d.get("plan") or {}).get("target2"), sector=d.get("sector"))
+        pos = dict(ticker=t, shares=shares, entry=price, stop=round(float(stop), 2), initial_stop=round(float(stop), 2),
+                   target1=plan.get("target1"), target2=plan.get("target2"), sector=plan.get("sector"),
+                   opened=C.now_pt().date().isoformat())
+        pf["positions"] = [p for p in pf.get("positions", []) if p["ticker"] != t] + [pos]
+    write_json(C.PORTFOLIO_FILE, pf)
+    from . import advice
+    return advice.portfolio()
 
 
 class H(BaseHTTPRequestHandler):
@@ -239,6 +279,9 @@ class H(BaseHTTPRequestHandler):
                 self._json(analyze(q.get("t", ""), force=q.get("force") == "1"))
             elif u.path == "/api/debate":
                 self._json(read_json(ADHOC / f"debate_{q.get('t', '').upper()}.json", {"state": "none"}))
+            elif u.path == "/api/portfolio":
+                from . import advice
+                self._json(advice.portfolio())
             elif u.path == "/api/ping":
                 self._json({"ok": True})
             else:
@@ -251,6 +294,8 @@ class H(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/api/debate" and q.get("t"):
             self._json(start_debate(q["t"]))
+        elif u.path == "/api/portfolio":
+            self._json(edit_portfolio(q))
         else:
             self._send(404, b"not found", "text/plain")
 
