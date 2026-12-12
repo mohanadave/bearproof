@@ -205,9 +205,16 @@ def cmd_schedule(a):
             line = next((x for x in out.splitlines() if x.endswith(l)), None)
             print(f"{'●' if line else '○'} {l}  {line.split()[:2] if line else 'not loaded'}")
         return
+    import time
     for l in labels:
         subprocess.run(["launchctl", "bootout", f"gui/{uid}/{l}"], capture_output=True)
         (agents / f"{l}.plist").unlink(missing_ok=True)
+    # bootout is asynchronous for running KeepAlive services; wait until each is really gone
+    for _ in range(40):
+        alive = [l for l in labels if subprocess.run(["launchctl", "print", f"gui/{uid}/{l}"], capture_output=True).returncode == 0]
+        if not alive:
+            break
+        time.sleep(0.5)
     if a.action == "uninstall":
         print("removed all bearproof schedules")
         return
@@ -222,7 +229,11 @@ def cmd_schedule(a):
         path = agents / f"{label}.plist"
         with path.open("wb") as fh:
             plistlib.dump(pl, fh)
-        r = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(path)], capture_output=True, text=True)
+        for attempt in range(3):  # retry once or twice if launchd is still settling
+            r = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(path)], capture_output=True, text=True)
+            if r.returncode == 0:
+                break
+            time.sleep(2)
         print(f"{'loaded' if r.returncode == 0 else 'FAILED'} {label} {r.stderr.strip()}")
 
 
