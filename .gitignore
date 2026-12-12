@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.mcp.json
+.claude/settings.local.json
+.env
+# runtime data lives in ~/.bearproof (BEARPROOF_HOME), never in the repo
+var/

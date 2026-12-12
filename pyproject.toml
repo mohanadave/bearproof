@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bearproof"
+version = "0.1.0"
+description = "An agentic stock-research desk that tries to kill every trade before it lets one through."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+  "numpy>=1.26", "pandas>=2.1", "requests>=2.31", "lxml>=5.0", "yfinance>=0.2.50",
+  "quant-trading-math @ git+https://github.com/51bodila/quant-trading-math",
+]
+
+[project.optional-dependencies]
+research = ["vibe-trading-ai>=0.1.20"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+bearproof = "bearproof.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["bearproof*"]
+
+[tool.setuptools.package-data]
+bearproof = ["dashboard/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

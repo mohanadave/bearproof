@@ -1,0 +1,28 @@
+{
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": [
+      "mcp__vibe-trading__*",
+      "mcp__quant-math__*",
+      "Bash(bearproof *)",
+      "Bash(.venv/bin/bearproof *)",
+      "Bash(curl -s localhost:8000/*)",
+      "Bash(curl -s http://localhost:8000/*)",
+      "Bash(osascript -e *)",
+      "Bash(ls *)", "Bash(cat *)", "Bash(date*)",
+      "WebSearch", "WebFetch", "Read", "Agent",
+      "Edit(~/.bearproof/**)"
+    ],
+    "deny": [
+      "mcp__vibe-trading__trading_select_connection",
+      "mcp__vibe-trading__trading_check",
+      "mcp__vibe-trading__trading_account",
+      "mcp__vibe-trading__trading_positions",
+      "mcp__vibe-trading__trading_orders",
+      "mcp__vibe-trading__trading_quote",
+      "mcp__vibe-trading__trading_history",
+      "mcp__vibe-trading__trading_connections",
+      "mcp__vibe-trading__paper_trade_step"
+    ]
+  }
+}
