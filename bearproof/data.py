@@ -105,3 +105,16 @@ def short_name(name: str | None) -> str:
     if out.endswith(" and") or out.endswith(" &"):
         out = n  # "Eli Lilly and Company" stays whole
     return re.sub(r"^The ", "", out) or n
+
+
+_BOILER = re.compile(r"^(in seeking|the fund|under normal|invests|the index|the investment|seeks to|the underlying)", re.I)
+
+
+def etf_about(summary: str | None, category: str | None, name: str | None = None) -> str:
+    """ETF prospectus text is boilerplate; say what the fund holds instead."""
+    text = about(summary, 90)
+    if text and not _BOILER.match(text):
+        return text
+    if category:
+        return f"{category} ETF"
+    return text or (name or "")

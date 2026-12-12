@@ -15,9 +15,9 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import lab, patterns, quant, risk as risk_mod
+from . import horizons, lab, patterns, quant, risk as risk_mod
 from .config import DATA, PORTFOLIO_FILE, load_config, read_json, stamp, write_json
-from .data import about, download, frame, short_name
+from .data import about, download, etf_about, frame, short_name
 from .indicators import phases, rsi
 from .screener import growth_eligible, technicals, trend_quality
 from .themes import headline_tone
@@ -163,13 +163,27 @@ def statements(tk: str) -> dict:
         info = t.info or {}
     except Exception:
         info = {}
-    out = dict(name=short_name(info.get("longName") or info.get("shortName") or tk), about=about(info.get("longBusinessSummary")),
+    is_etf = info.get("quoteType") == "ETF"
+    out = dict(name=short_name(info.get("longName") or info.get("shortName") or tk),
+               about=etf_about(info.get("longBusinessSummary"), info.get("category")) if is_etf else about(info.get("longBusinessSummary")),
                sector=info.get("sector"), industry=info.get("industry"), market_cap=info.get("marketCap"),
                fwd_pe=info.get("forwardPE"), trailing_pe=info.get("trailingPE"), peg=info.get("pegRatio") or info.get("trailingPegRatio"),
                ps=info.get("priceToSalesTrailing12Months"), target=info.get("targetMeanPrice"), target_low=info.get("targetLowPrice"),
                target_high=info.get("targetHighPrice"), rec=info.get("recommendationMean"), rec_key=info.get("recommendationKey"),
                analysts=info.get("numberOfAnalystOpinions"), dividend_yield=info.get("dividendYield"),
-               short_float=info.get("shortPercentOfFloat"), insider_pct=info.get("heldPercentInsiders"))
+               short_float=info.get("shortPercentOfFloat"), insider_pct=info.get("heldPercentInsiders"),
+               inst_pct=info.get("heldPercentInstitutions"),
+               eps_growth_fwd=round((info["forwardEps"] / info["trailingEps"] - 1) * 100, 1)
+               if info.get("forwardEps") and info.get("trailingEps") and info["trailingEps"] > 0 else None)
+    try:
+        ud = t.upgrades_downgrades
+        if ud is not None and len(ud):
+            idx = pd.to_datetime(ud.index)
+            recent = ud[idx >= pd.Timestamp.now(tz=idx.tz) - pd.Timedelta(days=90)]
+            act = recent.get("Action", pd.Series(dtype=str)).astype(str).str.lower()
+            out["revisions_90d"] = dict(up=int((act == "up").sum()), down=int((act == "down").sum()), total=int(len(recent)))
+    except Exception:
+        pass
     try:
         q = t.quarterly_income_stmt
         out["revenue"] = _series(q, ["Total Revenue", "Operating Revenue"])
@@ -379,6 +393,10 @@ def build_one(tk: str, px: pd.DataFrame, spy: pd.Series, cfg: dict, gate: dict, 
                                     r1y=round((float(c.iloc[-1]) / float(c.iloc[-253]) - 1) * 100, 1),
                                     r5y=round((float(c.iloc[-1]) / float(c.iloc[-1260]) - 1) * 100, 1) if len(c) > 1260 else None))
     d["tech"].pop("spark", None)
+    try:
+        d["longterm"] = horizons.outlook(c, f, t, cfg["capital_usd"], R["risk_per_trade_pct"], gate.get("size_multiplier") or 0.5)
+    except Exception as e:
+        d["longterm"] = dict(error=str(e)[:120])
     d["marks"] = scorecard(d)
     d["verdict"] = verdict(d["marks"])
     return d

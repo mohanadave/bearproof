@@ -16,7 +16,7 @@ import yfinance as yf
 from . import gate as gate_mod
 from . import lab, patterns, quant, risk as risk_mod
 from .config import DATA, load_config, read_json, stamp, write_json
-from .data import about, download, frame, short_name
+from .data import about, download, etf_about, frame, short_name
 from .indicators import current_phase
 from .screener import growth_eligible, technical_score, technicals, trend_quality
 from .themes import financials, headline_tone, health_score
@@ -64,7 +64,7 @@ def _etf_info(tk: str) -> dict:
     if y is not None and y > 1:
         y = y / 100
     return dict(name=short_name(i.get("longName") or i.get("shortName") or tk),
-                about=about(i.get("longBusinessSummary"), 90) or i.get("category") or "",
+                about=etf_about(i.get("longBusinessSummary"), i.get("category"), i.get("longName")),
                 expense_pct=round(er * 100, 2) if er is not None else None, yield_pct=round(y * 100, 2) if y else None,
                 aum=i.get("totalAssets"), category=i.get("category"), sector=i.get("sector"))
 
