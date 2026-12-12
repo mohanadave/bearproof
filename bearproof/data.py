@@ -45,14 +45,14 @@ def load_universe(extra: list[str] | None = None) -> pd.DataFrame:
 
 
 def download(tickers: list[str], period: str, *, actions: bool = False, adjust: bool = True,
-             interval: str = "1d", max_age_min: int = 60) -> pd.DataFrame:
+             interval: str = "1d", max_age_min: int = 60, prepost: bool = False) -> pd.DataFrame:
     """yf.download with a pickle snapshot keyed by (tickers, period, flags, PT date)."""
-    key = hashlib.sha1(f"{sorted(tickers)}|{period}|{actions}|{adjust}|{interval}".encode()).hexdigest()[:16]
+    key = hashlib.sha1(f"{sorted(tickers)}|{period}|{actions}|{adjust}|{interval}|{prepost}".encode()).hexdigest()[:16]
     path = CACHE / f"px_{now_pt():%Y%m%d}_{key}.pkl"
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_min * 60:
         return pd.read_pickle(path)
     df = yf.download(tickers, period=period, interval=interval, group_by="ticker", actions=actions,
-                     auto_adjust=adjust, threads=True, progress=False)
+                     auto_adjust=adjust, threads=True, progress=False, prepost=prepost)
     CACHE.mkdir(parents=True, exist_ok=True)
     df.to_pickle(path)
     for old in CACHE.glob("px_*.pkl"):  # keep 3 days of snapshots

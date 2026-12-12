@@ -85,6 +85,19 @@ def cmd_ai(a):
     _rebuild()
 
 
+def cmd_etfs(a):
+    from . import markets
+    markets.print_table(markets.run_etfs(deep=not a.fast), "US ETFs")
+    _rebuild()
+
+
+def cmd_india(a):
+    from . import markets
+    out = markets.run_india(deep=not a.fast)
+    markets.print_table(out, f"India (capital ₹{out['capital_inr']:,.0f}, USD/INR {out['usdinr']})")
+    _rebuild()
+
+
 def cmd_dossier(a):
     from . import dossier
     res = dossier.run(a.tickers.split(",") if a.tickers else None, all_candidates=a.all)
@@ -187,6 +200,9 @@ JOBS = {
     "pricewatch": (["watch"], {"StartInterval": 1800, "RunAtLoad": True}),
     "world": (["world"], {"StartInterval": 3600}),
     "ai": (["ai"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 4, "Minute": 30} for d in range(1, 6)]}),
+    "etfs": (["etfs"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 4, "Minute": 40} for d in range(1, 6)]}),
+    # India opens 7:45 PM PT (Sun-Thu evenings in PT = Mon-Fri in India)
+    "india": (["india"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 18, "Minute": 30} for d in (0, 1, 2, 3, 4)]}),
     "ledger": (["ledger", "score"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 13, "Minute": 30} for d in range(1, 6)]}),
     "weekly": (["run", "weekly-review"], {"StartCalendarInterval": [{"Weekday": 0, "Hour": 14, "Minute": 0}]}),
 }
@@ -262,6 +278,10 @@ def main(argv=None):
     s = sub.add_parser("ai", help="AI & Tech radar: chips, equipment, data centers, power, cloud, software")
     s.add_argument("--fast", action="store_true")
     s.set_defaults(f=cmd_ai)
+    s = sub.add_parser("etfs", help="US ETFs: broad, sectors, themes, bonds, commodities, international, income, factors")
+    s.add_argument("--fast", action="store_true"); s.set_defaults(f=cmd_etfs)
+    s = sub.add_parser("india", help="India: Sensex/Nifty, Indian ETFs, Nifty 50 stocks (plans in ₹)")
+    s.add_argument("--fast", action="store_true"); s.set_defaults(f=cmd_india)
     s = sub.add_parser("dossier", help="deep dive on every recommended stock (all strategies, quant, history, financials, news)")
     s.add_argument("--tickers")
     s.add_argument("--all", action="store_true", help="every screener finalist + top AI names (run before the debate)")

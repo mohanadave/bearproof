@@ -21,6 +21,8 @@ def build(out: Path = DASHBOARD_FILE) -> Path:
         ledger=read_json(DATA / "ledger_stats.json"), alerts=alerts,
         theme_ai=read_json(DATA / "theme_ai.json"), theme_ai_brief=read_json(DATA / "theme_ai_brief.json"),
         dossiers=read_json(DATA / "dossiers.json"),
+        etfs=read_json(DATA / "etfs.json"), etfs_brief=read_json(DATA / "etfs_brief.json"),
+        india=read_json(DATA / "india.json"), india_brief=read_json(DATA / "india_brief.json"),
     )
     # drop bulky fields the page doesn't use
     for c in (data["candidates"] or {}).get("candidates", []):

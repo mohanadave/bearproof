@@ -83,7 +83,8 @@ def financials(tk: str) -> dict:
         info = {}
     out.update(name=short_name(info.get("longName") or info.get("shortName") or tk), about=about(info.get("longBusinessSummary")),
                market_cap=info.get("marketCap"), fwd_pe=info.get("forwardPE"), ps=info.get("priceToSalesTrailing12Months"),
-               target=info.get("targetMeanPrice"), rec=info.get("recommendationMean"), earnings_date=None)
+               target=info.get("targetMeanPrice"), rec=info.get("recommendationMean"), earnings_date=None,
+               sector=info.get("sector"))
     try:
         cal = t.calendar
         ed = cal.get("Earnings Date") if isinstance(cal, dict) else None

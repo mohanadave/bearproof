@@ -224,6 +224,10 @@ details.wtile .k{font-size:13px;color:var(--ink3)}
 details.wtile .v{font-size:22px;font-weight:700}
 details.wtile .mv{font-size:13px;font-weight:600;color:var(--ink2)}
 details.wtile p{margin:10px 0 0;color:var(--ink2)}
+
+.nowline{margin-top:6px;font-size:13px}
+.live{font-weight:600;color:var(--ink)}.live b{font-weight:600;margin-left:4px}
+.ext{color:var(--ink3);font-weight:500;margin-left:6px}
 </style>
 </head>
 <body>
@@ -240,6 +244,8 @@ details.wtile p{margin:10px 0 0;color:var(--ink2)}
     <button role="tab" data-tab="today">Today</button>
     <button role="tab" data-tab="deep">Deep dive</button>
     <button role="tab" data-tab="ai">AI &amp; Tech</button>
+    <button role="tab" data-tab="etfs">ETFs</button>
+    <button role="tab" data-tab="india">India</button>
     <button role="tab" data-tab="dividends">Dividends</button>
     <button role="tab" data-tab="world">World</button>
     <button role="tab" data-tab="record">Track record</button>
@@ -251,6 +257,8 @@ details.wtile p{margin:10px 0 0;color:var(--ink2)}
   <section class="tab" id="tab-today"></section>
   <section class="tab" id="tab-deep"></section>
   <section class="tab" id="tab-ai"></section>
+  <section class="tab" id="tab-etfs"></section>
+  <section class="tab" id="tab-india"></section>
   <section class="tab" id="tab-dividends"></section>
   <section class="tab" id="tab-world"></section>
   <section class="tab" id="tab-record"></section>
@@ -336,6 +344,89 @@ function openTab(name) {
 }
 tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
 
+/* ---------- shared: live price + target ETA ---------- */
+function etaText(hold, plan) {
+  const h = hold || (plan && plan.est_hold) || "";
+  const m = String(h).match(/(\d+)\s*[-–]\s*(\d+)\s*trading days/);
+  if (m) { const a = Math.max(1, Math.round(+m[1] / 5)), b = Math.max(a, Math.round(+m[2] / 5)); return `~${a}–${b} wks`; }
+  return h ? "~" + String(h).replace(/weeks?|wks?/, "wks") : "";
+}
+function liveLine(t, fallback) {
+  const q = ((BP.watch || {}).quotes || {})[t];
+  if (!q) return fallback ? `<span class="live">$${fmt(fallback)}</span>` : "";
+  const ext = q.session !== "regular" && q.ext_change_pct != null
+    ? ` <span class="ext">${q.session === "pre-market" ? "pre" : "after"} <b class="${cls(q.ext_change_pct)}">${sgn(q.ext_change_pct, 2)}</b></span>` : "";
+  return `<span class="live" title="as of ${esc(q.at)}">$${fmt(q.last)} <b class="${cls(q.day_change_pct)}">${sgn(q.day_change_pct, 1)}</b>${ext}</span>`;
+}
+
+/* ---------- generic scan tab (ETFs, India) ---------- */
+const scanState = {};
+function renderScan(key, el, D, B, {title, sub, cur = "$", top = ""}) {
+  if (!D) { el.innerHTML = `<div class="empty">${title} not built yet.</div>`; return; }
+  const st = scanState[key] = scanState[key] || {group: "All"};
+  const g0 = D.gate || {}, tone = {RISK_ON: "good", NEUTRAL: "warn", CAUTION: "warn", RISK_OFF: "serious", CRASH: "bad", UNKNOWN: "bad"}[g0.state] || "warn";
+  const word = {RISK_ON: "Healthy", NEUTRAL: "Mixed", CAUTION: "Shaky", RISK_OFF: "Defensive", CRASH: "Crash", UNKNOWN: "No data"}[g0.state] || "–";
+  const callTone = c => c === "Overweight" ? "good" : c === "Underweight" ? "serious" : "warn";
+  const picks = ((B || {}).picks || []).filter(p => p.action === "BUY");
+  const byT = Object.fromEntries([...(D.ranked || []), ...(D.etfs || [])].map(r => [r.ticker, r]));
+  const rowsAll = st.group === "ETFs" ? (D.etfs || []) : (D.ranked || []).filter(r => st.group === "All" || r.group === st.group);
+  const rows = rowsAll.slice(0, 15);
+  const money2 = v => cur + fmt(v);
+  el.innerHTML = `
+  <div class="summary">
+    <div><p class="eyebrow">${esc(title)}</p><h2>${esc((B || {}).headline || sub)}</h2></div>
+    <div class="stats"><div><span class="k">Market</span><span class="pill gate-${tone}" style="margin-top:4px"><span class="sw"></span>${word}</span><span class="k">${esc((g0.reasons || [])[0] || "")}</span></div></div>
+  </div>
+  ${top}
+  <p class="eyebrow" style="margin-top:18px">Where to go</p>
+  <div class="layers">${(D.groups || []).slice(0, 8).map(l => `
+    <button class="card layer ${st.group === l.group ? "sel" : ""}" data-g="${esc(l.group)}">
+      <span class="pill gate-${callTone(l.call)}"><span class="sw"></span>${l.call}</span>
+      <b>${esc(l.group)}</b><span class="about">${esc(l.role || "")}</span>
+      <span class="lmeta"><span class="${cls(l.vs_bench_3m)}">${sgn(l.vs_bench_3m, 0)} vs market</span> · ${l.above_50d_pct}% rising · best: ${esc(l.leader.replace(".NS", ""))}</span>
+    </button>`).join("")}
+    ${D.etfs ? `<button class="card layer ${st.group === "ETFs" ? "sel" : ""}" data-g="ETFs"><span class="pill"><span class="sw" style="background:var(--accent)"></span>ETFs</span><b>Indian ETFs</b><span class="about">Nifty, Bank, IT, Gold, Nasdaq 100…</span><span class="lmeta">${D.etfs.length} funds</span></button>` : ""}
+  </div>
+  ${picks.length ? `<p class="eyebrow" style="margin-top:22px">Picks that survived the bear case</p><div class="picks">${picks.map(p => pickCard(p, byT[p.ticker], cur)).join("")}</div>` : ""}
+  <div class="row" style="justify-content:space-between;margin-top:22px"><p class="eyebrow" style="margin:0">Ranked · ${esc(st.group === "All" ? "all" : st.group)}</p>
+    ${st.group !== "All" ? `<button class="iconbtn" data-g="All">Show all</button>` : ""}</div>
+  <div class="divs" style="margin-top:10px">${rows.map(r => {
+    const lb = r.lab || {}, i = r.info || {};
+    return `<details class="card div">
+      <summary style="grid-template-columns:26px 1fr 96px 70px 70px">
+        <span class="rank">${rowsAll.indexOf(r) + 1}</span>
+        <span class="dmain"><span class="row" style="gap:8px"><span class="tag">${esc(r.ticker.replace(".NS", ""))}</span><b>${esc(r.name || r.ticker)}</b>${r.track === "growth" ? '<span class="chip">growth track</span>' : ""}</span>
+          <span class="about">${esc(r.about || i.category || "")}</span></span>
+        <span class="dnum"><b>${money2(r.tech.price)}</b><span class="k ${cls(r.tech.r1m)}">${sgn(r.tech.r1m, 1)} 1 mo</span></span>
+        <span class="dnum"><b class="${cls(r.tech.rs_vs_spy_6m)}">${sgn(r.tech.rs_vs_spy_6m, 0)}</b><span class="k">vs market</span></span>
+        <span class="dnum"><b>${lb.votes_long ?? "–"}/${lb.votes_total ?? "–"}</b><span class="k">strategies</span></span>
+      </summary>
+      <ul class="why">${(r.pros || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("") || "<li>No standout strengths right now</li>"}</ul>
+      ${(r.flags || []).length ? `<p class="small"><b>Watch:</b> ${r.flags.slice(0, 3).map(esc).join(" · ")}</p>` : ""}
+      <div class="nums" style="margin-top:8px">
+        <div class="num"><div class="k">Buy near</div><div class="v">${money2(r.plan.entry_zone[0])}–${fmt(r.plan.entry_zone[1])}</div></div>
+        <div class="num"><div class="k">Stop</div><div class="v">${money2(r.plan.stop_loss)}</div><div class="d down">${r.plan.stop_pct}%</div></div>
+        <div class="num"><div class="k">Target · ${etaText(null, r.plan)}</div><div class="v">${money2(r.plan.target1)}</div><div class="d up">+${r.plan.target1_pct}%</div></div>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">${r.plan.shares} shares (${money2(r.plan.position_value)}) · risk ${r.plan.risk_factor}/10${i.expense_pct != null ? ` · cost ${i.expense_pct}%/yr` : ""}${i.yield_pct ? ` · yield ${fmt(i.yield_pct, 1)}%` : ""}</p>
+    </details>`; }).join("")}</div>
+  <p class="small muted">Updated ${esc(D.generated_at)} PT.${D.hours_pt ? " Market hours: " + esc(D.hours_pt) + "." : ""}</p>`;
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { st.group = st.group === b.dataset.g ? "All" : b.dataset.g; renderScan(key, el, D, B, {title, sub, cur, top}); });
+}
+function renderETFs() {
+  renderScan("etf", $("#tab-etfs"), BP.etfs, BP.etfs_brief, {title: "US ETFs", sub: "One-ticker baskets: the whole market, a sector, a theme, bonds or gold."});
+}
+function renderIndia() {
+  const D = BP.india;
+  const top = D ? `<div class="wtiles" style="margin-top:4px">${(D.indices || []).map(x => `
+    <div class="card wtile" style="cursor:default"><span class="k">${esc(x.name)}</span>
+      <span class="v" style="font-size:20px;font-weight:700">${fmt(x.last, x.last > 1000 ? 0 : 2)}</span>
+      <span class="mv small">${x.d1 >= 0 ? "▲" : "▼"} ${sgn(x.d1, 2)} today · ${sgn(x.m1, 1)} 1 mo</span>
+      ${spark(x.spark, {label: v => fmt(v, v > 1000 ? 0 : 2)})}</div>`).join("")}</div>
+    <p class="small muted" style="margin:8px 0 0">Plans sized for ₹${fmt(D.capital_inr, 0)} (= your US capital at ₹${D.usdinr}/$). Breadth: ${fmt(D.breadth50, 0)}% of Nifty 50 above their 50-day.</p>` : "";
+  renderScan("india", $("#tab-india"), D, BP.india_brief, {title: "India", sub: "Sensex, Nifty, Indian ETFs and Nifty 50 stocks.", cur: "₹", top});
+}
+
 /* ---------- TODAY ---------- */
 function ladder(p, price) {
   const lo = p.stop * 0.99, hi = p.t2 * 1.01, pos = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
@@ -351,7 +442,7 @@ function ladder(p, price) {
 }
 const nameOf = (x, c) => x.name || (c && c.name) || x.ticker;
 const aboutOf = (x, c) => x.about || (c && c.about) || "";
-function pickCard(p, cand) {
+function pickCard(p, cand, cur = "$") {
   const entry = (p.buy_zone[0] + p.buy_zone[1]) / 2, stopPct = (p.stop / entry - 1) * 100, t1Pct = (p.t1 / entry - 1) * 100;
   const lab = (cand || {}).lab || {}, q = (cand || {}).quant || {};
   const riskWord = p.risk <= 3 ? "Low risk" : p.risk <= 6 ? "Medium risk" : "High risk";
@@ -359,13 +450,14 @@ function pickCard(p, cand) {
   return `<article class="card pick">
     <div class="head">
       <div style="min-width:0"><div class="row" style="gap:8px"><span class="tag">${esc(p.ticker)}</span><h3 class="cname">${esc(nameOf(p, cand))}</h3></div>
-        <p class="about">${esc(aboutOf(p, cand))}</p></div>
+        <p class="about">${esc(aboutOf(p, cand))}</p>
+        <div class="nowline">${liveLine(p.ticker, cand && cand.tech && cand.tech.price)}</div></div>
       <span class="pill gate-${riskTone}"><span class="sw"></span>${riskWord}</span>
     </div>
     <div class="nums">
       <div class="num"><div class="k">Buy</div><div class="v">${fmt(p.buy_zone[0])}–${fmt(p.buy_zone[1])}</div></div>
       <div class="num"><div class="k">Stop</div><div class="v">${fmt(p.stop)}</div><div class="d down">${sgn(stopPct)}</div></div>
-      <div class="num"><div class="k">Target</div><div class="v">${fmt(p.t1)}</div><div class="d up">${sgn(t1Pct)}</div></div>
+      <div class="num"><div class="k">Target · ${etaText(p.hold, cand && cand.plan)}</div><div class="v">${fmt(p.t1)}</div><div class="d up">${sgn(t1Pct)}</div></div>
     </div>
     ${ladder(p, cand && cand.tech && cand.tech.price)}
     <ul class="why">${(p.why || []).slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
@@ -405,7 +497,7 @@ function renderToday() {
     : `<div class="empty">Nothing passed the bear case today. Cash is a position.</div>`}
   <div class="grid2">
     <div class="card"><p class="eyebrow">Watch list</p><div class="list">
-      ${(b.watch || []).map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> <b>${esc(nameOf(x, byT[x.ticker]))}</b></div><span class="small muted">${esc(x.trigger)}</span></div>`).join("") || `<span class="muted small">None</span>`}
+      ${(b.watch || []).map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> <b>${esc(nameOf(x, byT[x.ticker]))}</b></div><span class="small muted" style="text-align:right">${liveLine(x.ticker)}<br>${esc(x.trigger)}</span></div>`).join("") || `<span class="muted small">None</span>`}
     </div></div>
     <div class="card"><p class="eyebrow">My positions</p><div class="list">
       ${pos.map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> <b class="${cls(x.pl)}">${sgn(x.pl_pct)}</b></div><span class="small">${esc(x.action)}</span></div>`).join("")
@@ -768,7 +860,7 @@ function renderScreener() {
   el.querySelectorAll("tr.exp").forEach(tr => tr.onclick = () => { const n = tr.nextElementSibling; n.hidden = !n.hidden; });
 }
 
-renderToday(); renderDeep(); renderAI(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
+renderToday(); renderDeep(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
 openTab((location.hash || "#today").slice(1).replace(/[^a-z]/g, "") || "today");
 $("#foot").innerHTML = `Built ${esc(BP.built_at)} PT · refreshes every 5 min ·
   <a href="http://localhost:8899" target="_blank" id="lnk-vibe"><span class="dot" id="st-vibe"></span> Vibe-Trading research UI</a> ·

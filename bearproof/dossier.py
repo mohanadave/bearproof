@@ -37,6 +37,9 @@ def everything() -> list[dict]:
     for c in (read_json(DATA / "theme_ai.json", {}) or {}).get("ranked", [])[:12]:
         if c["ticker"] not in seen:
             seen.add(c["ticker"]); out.append(dict(ticker=c["ticker"], source="AI candidate", plan=None, track=c.get("track")))
+    for c in (read_json(DATA / "etfs.json", {}) or {}).get("ranked", [])[:8]:
+        if c["ticker"] not in seen:
+            seen.add(c["ticker"]); out.append(dict(ticker=c["ticker"], source="ETF candidate", plan=None, track=c.get("track")))
     return out
 
 

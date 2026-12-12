@@ -24,8 +24,9 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
         return ["brief_latest.json is missing or not valid JSON"]
     gate = (candidates or {}).get("gate", {})
     plans = {c["ticker"]: c for c in (candidates or {}).get("candidates", [])}
-    for c in (read_json(DATA / "theme_ai.json", {}) or {}).get("ranked", []):
-        plans.setdefault(c["ticker"], c)
+    for src in ("theme_ai.json", "etfs.json"):
+        for c in (read_json(DATA / src, {}) or {}).get("ranked", []):
+            plans.setdefault(c["ticker"], c)
     G = cfg["growth_track"]
     dossiers = {d["ticker"]: d for d in (read_json(DATA / "dossiers.json", {}) or {}).get("dossiers", [])} if dossiers is None else dossiers
     growth_buys = 0
@@ -102,8 +103,10 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
             if any(m["label"] == "Next earnings" and m["status"] == "bad" for m in dz["marks"]):
                 errs.append(f"{t}: earnings within a week (dossier); no new BUY")
         c = plans.get(t)
+        if c is None and dz is not None:   # screener moved on, but the deep dive has fresh numbers
+            c = dict(tech=dz["tech"], plan=dz["plan"], track=dz.get("track"))
         if c is None:
-            errs.append(f"{t}: not in today's screener candidates; numbers can't be verified")
+            errs.append(f"{t}: not in today's candidates and no dossier; numbers can't be verified")
         else:
             sp = c["plan"]["stop_loss"]
             if stop < sp - 0.01:

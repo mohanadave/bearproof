@@ -25,6 +25,34 @@ def notify(title: str, msg: str, sound: str = "Glass") -> None:
         pass
 
 
+def quotes(tickers: list[str]) -> dict:
+    """Latest price incl. pre-market / after-hours, vs the last regular-session close."""
+    from zoneinfo import ZoneInfo
+    if not tickers:
+        return {}
+    et = ZoneInfo("America/New_York")
+    px = download(tickers, period="5d", interval="5m", max_age_min=5, prepost=True)
+    out = {}
+    for t in tickers:
+        d = frame(px, t)
+        if d is None or d.empty:
+            continue
+        idx = d.index.tz_convert(et) if d.index.tz is not None else d.index.tz_localize("UTC").tz_convert(et)
+        mins = idx.hour * 60 + idx.minute
+        regular = d[(mins >= 570) & (mins < 960)]
+        close = float(regular["Close"].iloc[-1]) if len(regular) else float(d["Close"].iloc[-1])
+        last, ts = float(d["Close"].iloc[-1]), idx[-1]
+        m = ts.hour * 60 + ts.minute
+        session = "pre-market" if m < 570 else "regular" if m < 960 else "after-hours"
+        prev = regular[regular.index.tz_convert(et).date < regular.index.tz_convert(et)[-1].date()] if len(regular) else regular
+        prev_close = float(prev["Close"].iloc[-1]) if len(prev) else None
+        out[t] = dict(last=round(last, 2), close=round(close, 2), session=session,
+                      ext_change_pct=round((last / close - 1) * 100, 2) if session != "regular" else None,
+                      day_change_pct=round((close / prev_close - 1) * 100, 2) if prev_close else None,
+                      at=ts.astimezone(ZoneInfo("America/Los_Angeles")).strftime("%a %-I:%M %p PT"))
+    return out
+
+
 def run() -> dict:
     cfg = load_config()
     pf = read_json(PORTFOLIO_FILE, {"positions": [], "watchlist": [], "start_equity": cfg["capital_usd"]})
@@ -78,5 +106,13 @@ def run() -> dict:
         notify("CIRCUIT BREAKER", f"Open loss {loss_pct:.1f}% ≥ {R['hard_portfolio_drawdown_pct']}%: no new trades, review all.", "Sosumi")
     elif loss_pct >= R["max_total_open_risk_pct"]:
         notify("Loss limit warning", f"Open loss {loss_pct:.1f}% ≥ {R['max_total_open_risk_pct']}%: no new entries.")
+    b = read_json(DATA / "brief_latest.json", {}) or {}
+    names = {p["ticker"] for p in b.get("picks", [])} | {w["ticker"] for w in b.get("watch", [])} | set(tickers)
+    for src in ("theme_ai_brief.json",):
+        names |= {p["ticker"] for p in (read_json(DATA / src, {}) or {}).get("picks", [])}
+    try:
+        out["quotes"] = quotes(sorted(n for n in names if "." not in n))
+    except Exception as e:
+        out["quotes_error"] = str(e)[:200]
     write_json(DATA / "watch_latest.json", out)
     return out

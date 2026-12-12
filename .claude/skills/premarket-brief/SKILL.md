@@ -12,7 +12,7 @@ swarm on the top 2 finalists (slow, ~20-40 min).
 
 ## Step 0: Data (deterministic, do not skip)
 ```bash
-bearproof world && bearproof screen && bearproof ai && bearproof dossier --all
+bearproof world && bearproof screen && bearproof ai && bearproof etfs && bearproof dossier --all
 ```
 `dossier --all` builds a deep dive for **every** finalist and top AI name **before** the debate:
 all 14 strategies, quant, pattern memory, trend phases, seasonality, drawdowns, regime behavior,
@@ -31,6 +31,13 @@ sector tilt feeds the screener score), add the news, politics, geopolitics, comm
 derivatives layer, and write `$BEARPROOF_HOME/data/world_latest.json`. In the brief: the headline, plus 3 bullets max
 on which sectors have tailwinds or headwinds and why. A candidate in a sector with a `bad`
 world theme against it needs an explicit rebuttal in Step 3.
+
+## Step 1a: ETFs compete too
+`$BEARPROOF_HOME/data/etfs.json` ranks ~60 US ETFs (broad, sectors, themes, bonds, commodities, international, income,
+factors) with the same plans and checks. An ETF can be a BUY. It's often the better choice when a sector or theme is strong
+but single names are too jumpy or face company-specific risk. For ETFs the bear case attacks: what's inside (top
+holdings, concentration), rates and macro, flows, cost (expense ratio) and whether the trend is broad (`above_50d`).
+No earnings rule for ETFs. Put `"kind":"etf"` on ETF picks.
 
 ## Step 1b: AI & Tech radar
 Run the `ai-radar` skill steps 1-4 (light: top 5 names). Its BUYs compete with the main candidates for the same
