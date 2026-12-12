@@ -21,7 +21,7 @@ from . import lab, patterns, quant, risk as risk_mod
 from .config import DATA, load_config, read_json, stamp, write_json
 from .data import about, download, frame, short_name
 from .indicators import current_phase
-from .screener import technical_score, technicals
+from .screener import growth_eligible, technical_score, technicals, trend_quality
 
 LAYERS = {
     "Chips": ["NVDA", "AMD", "AVGO", "TSM", "MRVL", "ARM", "QCOM", "MU", "INTC"],
@@ -189,12 +189,16 @@ def run(deep: bool = True) -> dict:
         t = technicals(df.tail(320), spy)
         if not t:
             continue
+        t["r2_1y"], t["cagr_1y"] = trend_quality(df["Close"], 252)
+        t["r2_2y"], t["cagr_2y"] = trend_quality(df["Close"], 504)
+        G = cfg["growth_track"]
+        track = "growth" if t["atr_pct"] > R["max_atr_pct"] and growth_eligible(t, G) else "core"
         f = financials(tk)
         hs, pros, cons = health_score(f)
         news = headline_tone(tk)
         plan = risk_mod.plan(t["price"], t["atr"], t["sma20"], cap, R, size_multiplier=mult, beta=t["beta"], rsi=t["rsi14"],
-                             max_dd_6m=t["max_dd_6m_pct"], earnings_date=f.get("earnings_date"))
-        r = dict(ticker=tk, layer=layer_of[tk], name=f.get("name"), about=f.get("about"), tech=t, tech_score=technical_score(t),
+                             max_dd_6m=t["max_dd_6m_pct"], earnings_date=f.get("earnings_date"), track=track, growth=G)
+        r = dict(ticker=tk, track=track, layer=layer_of[tk], name=f.get("name"), about=f.get("about"), tech=t, tech_score=technical_score(t),
                  fin=f, health=hs, pros=pros, cons=cons, news=news, plan=plan, phase=current_phase(df["Close"].tail(504)))
         if deep:
             r["lab"] = lab.evaluate(df, spy)
@@ -204,7 +208,10 @@ def run(deep: bool = True) -> dict:
         r["score"] = round(0.45 * r["tech_score"] + 0.45 * hs + news_adj - 2 * max(0, plan["risk_factor"] - 6), 1)
         flags = list(cons)
         if plan["earnings_flag"]: flags.append(plan["earnings_flag"])
-        if t["atr_pct"] > R["max_atr_pct"]: flags.append(f"very jumpy ({t['atr_pct']}% a day)")
+        if track == "growth":
+            flags.append(f"growth track: steady {t['cagr_2y']:.0f}%/yr climb, wide stop + small size")
+        elif t["atr_pct"] > R["max_atr_pct"]:
+            flags.append(f"very jumpy ({t['atr_pct']}% a day), not steady enough for the growth track")
         if t["price"] < t["sma200"]: flags.append("below its 200-day trend")
         if t["rsi14"] > 75: flags.append("overheated short-term")
         r["flags"] = flags

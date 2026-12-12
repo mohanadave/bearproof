@@ -85,6 +85,13 @@ def cmd_ai(a):
     _rebuild()
 
 
+def cmd_dossier(a):
+    from . import dossier
+    res = dossier.run(a.tickers.split(",") if a.tickers else None, all_candidates=a.all)
+    dossier.print_summary(res)
+    _rebuild()
+
+
 def cmd_watch(a):
     from . import watcher
     o = watcher.run()
@@ -255,6 +262,10 @@ def main(argv=None):
     s = sub.add_parser("ai", help="AI & Tech radar: chips, equipment, data centers, power, cloud, software")
     s.add_argument("--fast", action="store_true")
     s.set_defaults(f=cmd_ai)
+    s = sub.add_parser("dossier", help="deep dive on every recommended stock (all strategies, quant, history, financials, news)")
+    s.add_argument("--tickers")
+    s.add_argument("--all", action="store_true", help="every screener finalist + top AI names (run before the debate)")
+    s.set_defaults(f=cmd_dossier)
     sub.add_parser("watch", help="positions vs stops/targets, watchlist vs zones").set_defaults(f=cmd_watch)
     sub.add_parser("validate", help="check today's brief against the risk mandate").set_defaults(f=cmd_validate)
     s = sub.add_parser("ledger", help="record / score the track record")

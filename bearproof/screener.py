@@ -53,6 +53,24 @@ def technicals(df: pd.DataFrame, spy: pd.Series) -> dict | None:
     )
 
 
+def trend_quality(close: pd.Series, days: int) -> tuple[float | None, float | None]:
+    """R² and annualised growth of a straight line through log price: how STEADY the climb has been."""
+    c = close.dropna().tail(days)
+    if len(c) < days * 0.9:
+        return None, None
+    y = np.log(c.values)
+    x = np.arange(len(y))
+    slope, icpt = np.polyfit(x, y, 1)
+    fit = slope * x + icpt
+    r2 = 1 - ((y - fit) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+    return round(float(r2), 2), round(float((np.exp(slope * 252) - 1) * 100), 1)
+
+
+def growth_eligible(t: dict, G: dict) -> bool:
+    return (t.get("r2_2y") or 0) >= G["min_r2_2y"] and (t.get("cagr_2y") or 0) >= G["min_cagr_2y_pct"] \
+        and t["atr_pct"] <= G["max_atr_pct"]
+
+
 def technical_score(t: dict) -> float:
     s = 0.0
     s += 15 if t["price"] > t["sma200"] else 0
@@ -66,8 +84,11 @@ def technical_score(t: dict) -> float:
     s += 5 if t["macd_hist"] > 0 else 0
     s += 5 if (t["vol_ratio_20_50"] or 0) >= 1.0 else 0
     s += 5 if -12 <= t["off_52w_high_pct"] <= -2 else 2 if t["off_52w_high_pct"] > -2 else 0
-    s -= max(0, t["atr_pct"] - 3) * 4
-    s -= max(0, -t["max_dd_6m_pct"] - 25) * 0.5
+    steady = (t.get("r2_2y") or 0) >= 0.6 and (t.get("cagr_2y") or 0) > 15
+    s -= max(0, t["atr_pct"] - 3) * (1.5 if steady else 4)   # a steady compounder's daily noise matters less
+    s -= max(0, -t["max_dd_6m_pct"] - 25) * (0.25 if steady else 0.5)
+    if steady:
+        s += (t["r2_2y"] - 0.6) * 25 + min(t["cagr_2y"], 60) / 60 * 8
     return round(float(np.clip(s, 0, 100)), 1)
 
 
@@ -156,7 +177,7 @@ def market_gate(px: pd.DataFrame, breadth50: float, breadth200: float) -> gate_m
 
 def run(limit: int | None = None, tickers: list[str] | None = None, deep: bool = True) -> dict:
     cfg = load_config()
-    R, S, cap = cfg["risk"], cfg["screen"], cfg["capital_usd"]
+    R, S, G, cap = cfg["risk"], cfg["screen"], cfg["growth_track"], cfg["capital_usd"]
     uni = load_universe(cfg.get("extra_tickers"))
     if tickers:
         uni = uni[uni.ticker.isin([t.upper() for t in tickers])]
@@ -176,12 +197,19 @@ def run(limit: int | None = None, tickers: list[str] | None = None, deep: bool =
         t = technicals(df.tail(320), spy)
         if not t:
             continue
+        t["r2_1y"], t["cagr_1y"] = trend_quality(df["Close"], 252)
+        t["r2_2y"], t["cagr_2y"] = trend_quality(df["Close"], 504)
         counted += 1
         above50 += t["price"] > t["sma50"]
         above200 += t["price"] > t["sma200"]
-        if t["price"] < S["min_price"] or t["avg_dollar_vol"] < S["min_avg_dollar_volume"] or t["atr_pct"] > R["max_atr_pct"]:
+        if t["price"] < S["min_price"] or t["avg_dollar_vol"] < S["min_avg_dollar_volume"]:
             continue
-        rows.append(dict(ticker=tk, name=meta[tk].get("name"), sector=meta[tk].get("sector"), tech=t,
+        track = "core"
+        if t["atr_pct"] > R["max_atr_pct"]:
+            if not growth_eligible(t, G):
+                continue   # jumpy AND not a steady compounder: skip
+            track = "growth"
+        rows.append(dict(ticker=tk, name=meta[tk].get("name"), sector=meta[tk].get("sector"), tech=t, track=track,
                          tech_score=technical_score(t), phase=current_phase(df["Close"].tail(504))))
     breadth50 = round(above50 / counted * 100, 1) if counted else None
     breadth200 = round(above200 / counted * 100, 1) if counted else None
@@ -221,7 +249,8 @@ def run(limit: int | None = None, tickers: list[str] | None = None, deep: bool =
         r["about"] = f.get("about") or r.get("industry", "")
         r["plan"] = risk_mod.plan(t["price"], t["atr"], t["sma20"], cap, R, size_multiplier=g.size_multiplier or 0.5,
                                   beta=t["beta"], rsi=t["rsi14"], max_dd_6m=t["max_dd_6m_pct"],
-                                  earnings_date=f.get("earnings_date"), debt_to_equity=f.get("debtToEquity"))
+                                  earnings_date=f.get("earnings_date"), debt_to_equity=f.get("debtToEquity"),
+                                  track=r["track"], growth=G)
         sec = sectors.get(r["sector"], {})
         bonus = (5 if sec.get("above_200d") else -5) + 3 * tilt.get(r["sector"], 0)
         r["composite"] = round(0.5 * r["tech_score"] + 0.4 * fs + bonus - 2 * max(0, r["plan"]["risk_factor"] - 6), 1)
@@ -229,6 +258,8 @@ def run(limit: int | None = None, tickers: list[str] | None = None, deep: bool =
         if t["price"] < t["sma200"]: flags.append("below 200-day MA")
         if r["plan"]["earnings_flag"]: flags.append(r["plan"]["earnings_flag"])
         if r["plan"]["shares"] == 0: flags.append("too pricey per share for the risk budget")
+        if r["track"] == "growth":
+            flags.append(f"growth track: wide {abs(r['plan']['stop_pct'])}% stop, small size")
         time.sleep(0.15)
 
     short.sort(key=lambda r: r["composite"], reverse=True)

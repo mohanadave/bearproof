@@ -12,7 +12,8 @@ REQUIRED = ["ticker", "sector", "action", "conviction", "risk", "buy_zone", "sto
             "hold", "shares", "why", "bear", "kill_switch", "indicators"]
 
 
-def validate(brief: dict | None = None, candidates: dict | None = None, portfolio: dict | None = None) -> list[str]:
+def validate(brief: dict | None = None, candidates: dict | None = None, portfolio: dict | None = None,
+             dossiers: dict | None = None) -> list[str]:
     cfg = load_config()
     R, cap = cfg["risk"], cfg["capital_usd"]
     brief = brief if brief is not None else read_json(DATA / "brief_latest.json")
@@ -23,6 +24,11 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
         return ["brief_latest.json is missing or not valid JSON"]
     gate = (candidates or {}).get("gate", {})
     plans = {c["ticker"]: c for c in (candidates or {}).get("candidates", [])}
+    for c in (read_json(DATA / "theme_ai.json", {}) or {}).get("ranked", []):
+        plans.setdefault(c["ticker"], c)
+    G = cfg["growth_track"]
+    dossiers = {d["ticker"]: d for d in (read_json(DATA / "dossiers.json", {}) or {}).get("dossiers", [])} if dossiers is None else dossiers
+    growth_buys = 0
     buys = [p for p in brief.get("picks", []) if p.get("action") == "BUY"]
 
     # market gate
@@ -50,15 +56,23 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
         if not (stop < lo <= hi):
             errs.append(f"{t}: stop {stop} must sit below the buy zone {lo}-{hi}")
             continue
+        growth = p.get("track") == "growth"
+        c0 = plans.get(t) or {}
+        if growth:
+            growth_buys += 1
+            if c0 and c0.get("track") != "growth":
+                errs.append(f"{t}: marked growth track but the engine didn't qualify it (needs a steady 2-yr climb)")
+        max_stop = G["max_stop_distance_pct"] if growth else R["max_stop_distance_pct"]
+        min_gain = G["min_target_gain_pct"] if growth else R["min_target_gain_pct"]
         stop_pct = (entry - stop) / entry * 100
-        if stop_pct > R["max_stop_distance_pct"] + 0.05:
-            errs.append(f"{t}: stop is {stop_pct:.1f}% away (max {R['max_stop_distance_pct']}%)")
+        if stop_pct > max_stop + 0.05:
+            errs.append(f"{t}: stop is {stop_pct:.1f}% away (max {max_stop}%{' on the growth track' if growth else ''})")
         if p["stop_limit"] > stop:
             errs.append(f"{t}: stop-limit {p['stop_limit']} must be at or below the stop {stop}")
         gain = (p["t1"] / entry - 1) * 100
         rr = (p["t1"] - entry) / (entry - stop) if entry > stop else 0
-        if gain < R["min_target_gain_pct"] - 0.05:
-            errs.append(f"{t}: target 1 is only +{gain:.1f}% (min +{R['min_target_gain_pct']}%)")
+        if gain < min_gain - 0.05:
+            errs.append(f"{t}: target 1 is only +{gain:.1f}% (min +{min_gain}%)")
         if rr < R["min_reward_risk"] - 0.05:
             errs.append(f"{t}: reward:risk {rr:.2f} < {R['min_reward_risk']}")
         if p["t2"] <= p["t1"]:
@@ -78,6 +92,15 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
         per_sector[p["sector"]] = per_sector.get(p["sector"], 0) + 1
         if len(p.get("why", [])) < 2 or len(p.get("bear", [])) < 2:
             errs.append(f"{t}: needs ≥2 'why' and ≥2 'bear' bullets (each with evidence)")
+        dz = dossiers.get(t)
+        if dz is None:
+            errs.append(f"{t}: no deep-dive dossier. Run `bearproof dossier --all` before recommending")
+        else:
+            v = dz["verdict"]
+            if v["score"] < 55:
+                errs.append(f"{t}: deep-dive scorecard is {v['word']} ({v['score']}/100, {v['bad']} bad markers); needs ≥55 to BUY")
+            if any(m["label"] == "Next earnings" and m["status"] == "bad" for m in dz["marks"]):
+                errs.append(f"{t}: earnings within a week (dossier); no new BUY")
         c = plans.get(t)
         if c is None:
             errs.append(f"{t}: not in today's screener candidates; numbers can't be verified")
@@ -88,6 +111,8 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
             if abs(c["tech"]["price"] - hi) / hi > 0.03:
                 errs.append(f"{t}: buy zone top {hi} is >3% from the last price {c['tech']['price']}")
         new_risk += dollar_risk
+    if growth_buys > G["max_positions"]:
+        errs.append(f"{growth_buys} growth-track buys > max {G['max_positions']}")
     for s, n in per_sector.items():
         if n > R["max_per_sector"]:
             errs.append(f"{n} positions in {s} (max {R['max_per_sector']})")

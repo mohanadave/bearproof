@@ -32,9 +32,11 @@ Same rules as the pre-market brief, plus AI-specific attacks (subagents, 2-3 nam
 - **News (`get_stock_news`, last 14 days) and filings (`get_sec_filings`: 8-K, Form 4 insider selling).**
 - **Patterns:** parabolic runs (RSI > 75, > 30% above the 200-day) usually mean-revert; `lab` votes; trust `pattern`
   only if `trustworthy`.
-Defense must rebut each point with dated numbers. Disqualify: earnings within 5 trading days, export-ban
-exposure without a quantified hit, or a stop wider than 8% (very jumpy AI names often can't fit our risk rules;
-say so and make them WATCH).
+Defense must rebut each point with dated numbers. Disqualify: earnings within 5 trading days, or export-ban
+exposure without a quantified hit. Jumpy names with a steady 2-year climb are on the **growth track** (`track:
+"growth"` in the data): a wide stop of up to 15%, a small position, the same 1% dollar risk. Recommend them on the evidence
+and set `"track":"growth"` on the pick. Names that are jumpy *and* not steady stay out. Every pick needs a dossier
+(`bearproof dossier --all`), and you should cite its scorecard.
 
 ## 4. Output: `$BEARPROOF_HOME/data/theme_ai_brief.json` (dashboard text rules: short, plain, full names)
 ```json

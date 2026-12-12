@@ -14,7 +14,11 @@ import numpy as np
 
 def plan(price: float, atr: float, sma20: float, capital: float, risk: dict, *, size_multiplier: float = 1.0,
          atr_mult: float | None = None, beta: float = 1.0, rsi: float = 50.0, max_dd_6m: float = 0.0,
-         earnings_date: str | None = None, debt_to_equity: float | None = None) -> dict:
+         earnings_date: str | None = None, debt_to_equity: float | None = None, track: str = "core",
+         growth: dict | None = None) -> dict:
+    if track == "growth" and growth:
+        risk = dict(risk, atr_stop_multiple=growth["atr_stop_multiple"], max_stop_distance_pct=growth["max_stop_distance_pct"],
+                    min_target_gain_pct=growth["min_target_gain_pct"])
     atr_mult = atr_mult or risk["atr_stop_multiple"]
     entry_hi = round(price, 2)
     entry_lo = round(max(price - 0.5 * atr, sma20 if sma20 < price else price - 0.5 * atr), 2)
@@ -30,7 +34,8 @@ def plan(price: float, atr: float, sma20: float, capital: float, risk: dict, *, 
     days = max(5, round((t1 - entry) / (0.25 * atr))) if atr else None
 
     rf = 1.0
-    rf += float(np.clip((atr / price * 100 - 1.5) * 1.2, 0, 3.5))
+    # volatility raises risk, but for the growth track the smaller size already absorbs it
+    rf += float(np.clip((atr / price * 100 - 1.5) * (0.6 if track == "growth" else 1.2), 0, 3.5))
     rf += float(np.clip(((beta or 1) - 1.0) * 1.5, 0, 2))
     rf += float(np.clip((-max_dd_6m - 15) / 10, 0, 1.5))
     rf += 1.0 if rsi > 70 else 0
@@ -53,6 +58,7 @@ def plan(price: float, atr: float, sma20: float, capital: float, risk: dict, *, 
         est_hold=f"{days}-{days * 2} trading days" if days else "n/a",
         risk_factor=round(float(np.clip(rf, 1, 10)), 1), earnings_flag=earn_flag,
         trail_rule="At T1 sell half and move stop to entry; trail the rest 2×ATR under the 10-day high.",
+        track=track,
     )
 
 

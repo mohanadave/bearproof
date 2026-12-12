@@ -43,6 +43,13 @@ DEFAULTS: dict = {
         "max_atr_pct": 4.5,
         "avoid_earnings_within_days": 5,
     },
+    # Growth track: steady multi-year compounders that swing hard day to day (typical of AI/tech leaders).
+    # Wider stop so normal noise doesn't shake us out, SMALLER position so a stop-out still costs only
+    # risk_per_trade_pct of capital. Portfolio limits (5% total risk, 10% breaker) are unchanged.
+    "growth_track": {
+        "max_atr_pct": 9.0, "atr_stop_multiple": 2.5, "max_stop_distance_pct": 15.0, "min_target_gain_pct": 10.0,
+        "min_r2_2y": 0.60, "min_cagr_2y_pct": 20.0, "max_positions": 3,
+    },
     "screen": {"technical_shortlist": 60, "final_candidates": 15, "min_price": 10,
                "min_avg_dollar_volume": 50_000_000},
     "dividends": {"min_yield_pct": 2.5, "deep_check": 45, "top": 20},

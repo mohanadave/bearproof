@@ -100,5 +100,8 @@ def about(summary: str | None, max_len: int = 95) -> str:
 
 def short_name(name: str | None) -> str:
     """'Verizon Communications Inc.' -> 'Verizon Communications'."""
-    return re.sub(r",?\s+(Inc|Incorporated|Corp|Corporation|Co|Company|Ltd|Limited|plc|PLC|N\.V|S\.A|Holdings?|Group, Inc)\.?$", "",
-                  (name or "").strip()) or (name or "")
+    n = (name or "").strip()
+    out = re.sub(r",?\s+(Inc|Incorporated|Corp|Corporation|Co|Company|Ltd|Limited|plc|PLC|N\.V|S\.A|Holdings?|Group, Inc)\.?$", "", n)
+    if out.endswith(" and") or out.endswith(" &"):
+        out = n  # "Eli Lilly and Company" stays whole
+    return re.sub(r"^The ", "", out) or n

@@ -12,8 +12,13 @@ swarm on the top 2 finalists (slow, ~20-40 min).
 
 ## Step 0: Data (deterministic, do not skip)
 ```bash
-bearproof world && bearproof screen
+bearproof world && bearproof screen && bearproof ai && bearproof dossier --all
 ```
+`dossier --all` builds a deep dive for **every** finalist and top AI name **before** the debate:
+all 14 strategies, quant, pattern memory, trend phases, seasonality, drawdowns, regime behavior,
+8 quarters of statements, earnings surprises, analysts and latest news, scored as ~19 good/caution/bad
+markers (`$BEARPROOF_HOME/data/dossiers.json`). Start every prosecution from the dossier's **bad** and
+**caution** markers. The validator refuses a BUY without a dossier or with a scorecard under 55/100.
 All times you write are **Pacific (PT)**. The user is in PT; the market opens 6:30am PT and closes 1:00pm PT.
 Read `$BEARPROOF_HOME/data/candidates_latest.json`. It holds: market `regime` (RISK-ON/CAUTIOUS/RISK-OFF + size
 multiplier), sector ETF returns, and ~15 candidates with `tech`, `fund`, `red_flags`, and a mechanical `plan`
@@ -56,6 +61,12 @@ Score each point won/lost. Conviction 1-10 = how decisively the defense beat the
 - **BUY**: conviction ≥ 7, no disqualifier, R:R ≥ 2, risk_factor ≤ 7.
 - **WATCH**: conviction 5-6, or good setup but price outside entry zone. Give the trigger.
 - **REJECT**: everything else. Give a one-line reason.
+
+## Step 4a: Growth track (steady compounders that swing hard)
+Candidates with `track: "growth"` climbed steadily for 2 years (smoothness R² ≥ 0.60, ≥ 20%/yr) despite big daily
+swings, which is typical of AI and tech leaders. Their plan already uses a wider stop (up to 15%), a smaller position (same
+1% dollar risk) and targets of at least +10%. Put `"track":"growth"` on such picks. Max 3 growth-track positions. Don't rule
+them out for being "jumpy"; rule them out only on evidence (broken trend, slowing growth, valuation versus growth).
 
 ## Step 4b: Quant check (quant-trading-math MCP, `quant-math`)
 Each candidate also has `phase` (up/range/down leg), `pattern` (pattern memory: what similar charts did

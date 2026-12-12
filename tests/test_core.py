@@ -111,12 +111,13 @@ def _brief(**over):
     return {"date": "2026-12-12", "picks": [p], "risk": {"open_risk_usd": round((179.15 - p["stop"]) * p["shares"], 2)}}
 
 
+DOSS = {"ICE": {"verdict": {"score": 80, "word": "Strong", "bad": 0}, "marks": []}}
 CANDS = {"gate": {"state": "RISK_OFF", "max_new_buys": 2, "size_multiplier": 0.5},
          "candidates": [{"ticker": "ICE", "tech": {"price": 180.04}, "plan": {"stop_loss": 172.26}}]}
 
 
 def test_validator_accepts_good_brief():
-    assert validate(_brief(), CANDS, {"positions": [], "start_equity": 10_000}) == []
+    assert validate(_brief(), CANDS, {"positions": [], "start_equity": 10_000}, DOSS) == []
 
 
 @pytest.mark.parametrize("over,needle", [
@@ -128,7 +129,7 @@ def test_validator_accepts_good_brief():
     (dict(stop=171.0), "wider than the screener"),
 ])
 def test_validator_rejects_unsafe(over, needle):
-    errs = validate(_brief(**over), CANDS, {"positions": [], "start_equity": 10_000})
+    errs = validate(_brief(**over), CANDS, {"positions": [], "start_equity": 10_000}, DOSS)
     if needle is None:
         assert not any("stop" in e and "wider" in e for e in errs)
     else:
@@ -138,5 +139,21 @@ def test_validator_rejects_unsafe(over, needle):
 def test_validator_enforces_gate_limit():
     b = _brief()
     b["picks"] = b["picks"] * 3
-    errs = validate(b, CANDS, {"positions": [], "start_equity": 10_000})
+    errs = validate(b, CANDS, {"positions": [], "start_equity": 10_000}, DOSS)
     assert any("gate allows" in e for e in errs)
+
+
+def test_validator_requires_dossier():
+    errs = validate(_brief(), CANDS, {"positions": [], "start_equity": 10_000}, {})
+    assert any("dossier" in e for e in errs)
+
+
+def test_growth_track_wider_stop_same_dollar_risk():
+    G = DEFAULTS["growth_track"]
+    core = risk.plan(price=100, atr=7, sma20=95, capital=10_000, risk=R)
+    gro = risk.plan(price=100, atr=7, sma20=95, capital=10_000, risk=R, track="growth", growth=G)
+    assert -core["stop_pct"] <= 8.0 + 1e-9 and -gro["stop_pct"] <= 15.0 + 1e-9
+    assert -gro["stop_pct"] > -core["stop_pct"]            # wider stop
+    assert gro["shares"] < core["shares"]                   # smaller position
+    assert gro["dollar_risk"] <= 10_000 * R["risk_per_trade_pct"] / 100 + 1e-6   # same max loss
+    assert gro["target1_pct"] >= G["min_target_gain_pct"]

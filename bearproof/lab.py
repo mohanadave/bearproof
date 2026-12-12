@@ -107,6 +107,41 @@ def s_awesome_oscillator(df):
     return (ao > 0).astype(float)
 
 
+def s_zscore_reversion(df):
+    """Buy a stretched dip (1.5 standard deviations under the 20-day mean) inside an uptrend."""
+    c = df["Close"]
+    z = (c - c.rolling(20).mean()) / c.rolling(20).std()
+    return _hold_until((z < -1.5) & (c > c.rolling(200).mean()), z > 0)
+
+
+def s_calm_uptrend(df):
+    """Low-volatility anomaly as a timing filter: own it in uptrends while it is calmer than usual."""
+    c = df["Close"]
+    vol = c.pct_change().rolling(20).std()
+    return ((c > c.rolling(200).mean()) & (vol < vol.rolling(252).median())).astype(float)
+
+
+def s_turn_of_month(df):
+    """Turn-of-the-month effect: last trading day of a month through the 3rd of the next."""
+    idx = df.index
+    month = pd.Series(idx.to_period("M"), index=idx)
+    pos = month.groupby(month).cumcount()
+    size = month.map(month.value_counts())
+    # decide today for tomorrow: hold if tomorrow is last day or first 3 days of a month
+    nxt_pos, nxt_size = pos.shift(-1), size.shift(-1)
+    tom = ((nxt_pos <= 2) | (nxt_pos == nxt_size - 1)).fillna(False)
+    # the calendar is known in advance, so using tomorrow's date is not look-ahead in prices
+    return tom.astype(float)
+
+
+def s_keltner_breakout(df):
+    c = df["Close"]
+    ema = c.ewm(span=20).mean()
+    tr = pd.concat([df["High"] - df["Low"], (df["High"] - c.shift()).abs(), (df["Low"] - c.shift()).abs()], axis=1).max(axis=1)
+    atr = tr.ewm(alpha=1 / 14, adjust=False).mean()
+    return _hold_until(c > ema + 2 * atr, c < ema)
+
+
 STRATEGIES = {
     "Trend (above 200-day)": s_trend_200,
     "Golden cross 50/200": s_golden_cross,
@@ -118,6 +153,10 @@ STRATEGIES = {
     "Heikin-Ashi trend": s_heikin_ashi,
     "Near 52-week high": s_near_52w_high,
     "Awesome oscillator": s_awesome_oscillator,
+    "Z-score dip in uptrend": s_zscore_reversion,
+    "Calm uptrend (low volatility)": s_calm_uptrend,
+    "Turn-of-month seasonality": s_turn_of_month,
+    "Keltner breakout": s_keltner_breakout,
 }
 
 
