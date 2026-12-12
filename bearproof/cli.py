@@ -78,6 +78,13 @@ def cmd_dividends(a):
     _rebuild()
 
 
+def cmd_ai(a):
+    from . import themes
+    out = themes.run(deep=not a.fast)
+    themes.print_table(out)
+    _rebuild()
+
+
 def cmd_watch(a):
     from . import watcher
     o = watcher.run()
@@ -172,6 +179,7 @@ JOBS = {
     "newswatch": (["run", "market-watch"], {"StartInterval": 4 * 3600}),
     "pricewatch": (["watch"], {"StartInterval": 1800, "RunAtLoad": True}),
     "world": (["world"], {"StartInterval": 3600}),
+    "ai": (["ai"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 4, "Minute": 30} for d in range(1, 6)]}),
     "ledger": (["ledger", "score"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 13, "Minute": 30} for d in range(1, 6)]}),
     "weekly": (["run", "weekly-review"], {"StartCalendarInterval": [{"Weekday": 0, "Hour": 14, "Minute": 0}]}),
 }
@@ -233,6 +241,9 @@ def main(argv=None):
     s.add_argument("--fast", action="store_true", help="skip pattern memory + strategy lab")
     s.set_defaults(f=cmd_screen)
     sub.add_parser("dividends", help="rank dividend payers by safety-adjusted confidence").set_defaults(f=cmd_dividends)
+    s = sub.add_parser("ai", help="AI & Tech radar: chips, equipment, data centers, power, cloud, software")
+    s.add_argument("--fast", action="store_true")
+    s.set_defaults(f=cmd_ai)
     sub.add_parser("watch", help="positions vs stops/targets, watchlist vs zones").set_defaults(f=cmd_watch)
     sub.add_parser("validate", help="check today's brief against the risk mandate").set_defaults(f=cmd_validate)
     s = sub.add_parser("ledger", help="record / score the track record")

@@ -51,7 +51,7 @@ section.tab.on{display:block}
 h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
 h3{font-size:15px;margin:0}
 .lead{font-size:16px;color:var(--ink2);margin:6px 0 0}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink)}
+.pill{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink)}
 .pill .sw{width:8px;height:8px;border-radius:50%}
 .gate-good .sw{background:var(--good)}.gate-warn .sw{background:var(--warn)}.gate-serious .sw{background:var(--serious)}.gate-bad .sw{background:var(--bad)}
 .muted{color:var(--ink3)}.small{font-size:13px}
@@ -124,6 +124,47 @@ tr.detail td{white-space:normal;background:var(--surface);color:var(--ink2)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.kv dt{color:var(--ink3)}.kv dd{margin:0}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+
+.summary{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:4px 0 20px}
+.summary h2{font-size:22px;max-width:640px;line-height:1.3}
+.stats{display:flex;gap:28px}
+.stats>div{display:flex;flex-direction:column}
+.stats b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.stats .k,.dnum .k{font-size:12px;color:var(--ink3)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.cname{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.about{margin:4px 0 0;font-size:13px;color:var(--ink3);display:block}
+ul.why{list-style:none;margin:14px 0 0;padding:0}
+ul.why li{position:relative;padding-left:22px;margin:6px 0;font-size:14px}
+ul.why li::before{content:"✓";position:absolute;left:0;top:0;color:var(--good-ink);font-weight:700}
+.li2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li2:last-child{border-bottom:0}
+details.plain{margin-top:16px}details.plain>summary{font-size:14px}
+.divs{display:flex;flex-direction:column;gap:10px}
+details.div{margin:0;padding:14px 18px}
+details.div>summary{display:grid;grid-template-columns:26px 1fr 70px 90px 84px;align-items:center;gap:14px;font-size:14px;color:var(--ink)}
+details.div>summary::before{content:none}
+details.div[open]>summary{margin-bottom:6px}
+.rank{color:var(--ink3);font-weight:600}
+.dmain{min-width:0}.dmain b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dnum{display:flex;flex-direction:column;align-items:flex-end}.dnum b{font-size:16px}
+@media (max-width:640px){details.div>summary{grid-template-columns:22px 1fr 64px;}.dnum:nth-of-type(3),details.div .conf{display:none}}
+details.signal{border-top:0;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+details.signal:last-child{border-bottom:0}
+details.signal>summary{display:flex;gap:10px;align-items:center;font-weight:500;color:var(--ink);font-size:14px}
+details.signal>summary::before{content:none}
+details.signal p{margin:6px 0 0 32px}
+.tile .v{display:flex;align-items:baseline;gap:8px}
+.ladder{height:22px;margin:14px 2px 0}
+.ladder .now{top:-2px;font-size:11px}
+
+.layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+button.layer{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+button.layer:hover{border-color:var(--line2)}button.layer.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button.layer:focus-visible{outline:2px solid var(--accent)}
+button.layer .pill{align-self:flex-start}.lmeta{font-size:12px;color:var(--ink3)}
+details.div .chip{font-size:11px;padding:1px 7px}
+@media (max-width:640px){details.div .chip{display:none}}
 </style>
 </head>
 <body>
@@ -138,15 +179,17 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="today">Today</button>
+    <button role="tab" data-tab="ai">AI &amp; Tech</button>
     <button role="tab" data-tab="dividends">Dividends</button>
     <button role="tab" data-tab="world">World</button>
     <button role="tab" data-tab="record">Track record</button>
-    <button role="tab" data-tab="screener">Screener</button>
+    <button role="tab" data-tab="screener">All candidates</button>
   </nav>
 </div></header>
 
 <main class="wrap">
   <section class="tab" id="tab-today"></section>
+  <section class="tab" id="tab-ai"></section>
   <section class="tab" id="tab-dividends"></section>
   <section class="tab" id="tab-world"></section>
   <section class="tab" id="tab-record"></section>
@@ -236,180 +279,213 @@ tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
 function ladder(p, price) {
   const lo = p.stop * 0.99, hi = p.t2 * 1.01, pos = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
   const seg = (a, b, color) => `<div class="seg" style="left:${pos(a)};width:calc(${pos(b)} - ${pos(a)});background:${color}"></div>`;
-  const mk = (v, t) => `<div class="tickmark" style="left:${pos(v)}"></div><div class="mk" style="left:${pos(v)}">${t}<br><b>${fmt(v)}</b></div>`;
   return `<div class="ladder" aria-label="Stop ${p.stop}, buy ${p.buy_zone.join('-')}, target ${p.t1}">
     <div class="track"></div>
     ${seg(p.stop, p.buy_zone[0], "color-mix(in srgb,var(--bad) 55%,transparent)")}
     ${seg(p.buy_zone[0], p.buy_zone[1], "var(--accent)")}
     ${seg(p.buy_zone[1], p.t1, "color-mix(in srgb,var(--good) 55%,transparent)")}
-    ${seg(p.t1, p.t2, "color-mix(in srgb,var(--good) 25%,transparent)")}
-    ${mk(p.stop, "Stop")}${mk((p.buy_zone[0] + p.buy_zone[1]) / 2, "Buy")}${mk(p.t1, "Target 1")}${mk(p.t2, "Target 2")}
-    ${price ? `<div class="now" style="left:${pos(price)}">▼ now</div>` : ""}
+    ${seg(p.t1, p.t2, "color-mix(in srgb,var(--good) 22%,transparent)")}
+    ${price ? `<div class="now" style="left:${pos(price)}" title="Last price ${fmt(price)}">▼</div>` : ""}
   </div>`;
 }
+const nameOf = (x, c) => x.name || (c && c.name) || x.ticker;
+const aboutOf = (x, c) => x.about || (c && c.about) || "";
 function pickCard(p, cand) {
   const entry = (p.buy_zone[0] + p.buy_zone[1]) / 2, stopPct = (p.stop / entry - 1) * 100, t1Pct = (p.t1 / entry - 1) * 100;
-  const ind = p.indicators || {}, lab = (cand || {}).lab || {}, pat = (cand || {}).pattern, q = (cand || {}).quant || {};
+  const lab = (cand || {}).lab || {}, q = (cand || {}).quant || {};
   const riskWord = p.risk <= 3 ? "Low risk" : p.risk <= 6 ? "Medium risk" : "High risk";
   const riskTone = p.risk <= 3 ? "good" : p.risk <= 6 ? "warn" : "bad";
-  const chips = [
-    [ind.trend, "Uptrend"], [ind.rsi != null && ind.rsi < 70, `RSI ${fmt(ind.rsi, 0)}`],
-    [(ind.vs_spy_6m || 0) > 0, `vs S&P ${sgn(ind.vs_spy_6m, 0)}`], [(ind.rev_growth || 0) > 0, `Sales ${sgn(ind.rev_growth, 0)}`],
-    [(ind.analyst_upside || 0) > 0, `Analysts ${sgn(ind.analyst_upside, 0)}`], [ind.news_tone === "+", `News ${ind.news_tone || "?"}`],
-  ];
-  if (lab.votes_total) chips.push([lab.votes_long / lab.votes_total >= 0.5, `${lab.votes_long}/${lab.votes_total} strategies long`]);
   return `<article class="card pick">
     <div class="head">
-      <div><div class="tick">${esc(p.ticker)}</div><div class="sector">${esc(p.sector)} · hold ${esc(p.hold)}</div>
-        <div class="conv" title="Conviction ${p.conviction}/10">${Array.from({length: 10}, (_, i) => `<span class="${i < p.conviction ? "f" : ""}"></span>`).join("")}</div></div>
-      <div style="text-align:right"><span class="pill gate-${riskTone}"><span class="sw"></span>${riskWord} ${p.risk}/10</span>
-        <div class="small muted" style="margin-top:6px">#${p.rank} · conviction ${p.conviction}/10</div></div>
+      <div style="min-width:0"><div class="row" style="gap:8px"><span class="tag">${esc(p.ticker)}</span><h3 class="cname">${esc(nameOf(p, cand))}</h3></div>
+        <p class="about">${esc(aboutOf(p, cand))}</p></div>
+      <span class="pill gate-${riskTone}"><span class="sw"></span>${riskWord}</span>
+    </div>
+    <div class="nums">
+      <div class="num"><div class="k">Buy</div><div class="v">${fmt(p.buy_zone[0])}–${fmt(p.buy_zone[1])}</div></div>
+      <div class="num"><div class="k">Stop</div><div class="v">${fmt(p.stop)}</div><div class="d down">${sgn(stopPct)}</div></div>
+      <div class="num"><div class="k">Target</div><div class="v">${fmt(p.t1)}</div><div class="d up">${sgn(t1Pct)}</div></div>
     </div>
     ${ladder(p, cand && cand.tech && cand.tech.price)}
-    <div class="nums">
-      <div class="num"><div class="k">Buy</div><div class="v">${fmt(p.buy_zone[0])}–${fmt(p.buy_zone[1])}</div><div class="d">${p.shares} sh · ${money(p.cost || p.shares * entry)}</div></div>
-      <div class="num"><div class="k">Stop</div><div class="v">${fmt(p.stop)}</div><div class="d down">${sgn(stopPct)} · limit ${fmt(p.stop_limit)}</div></div>
-      <div class="num"><div class="k">Target</div><div class="v">${fmt(p.t1)}</div><div class="d up">${sgn(t1Pct)} · then ${fmt(p.t2)}</div></div>
-    </div>
-    <ul class="clean">${(p.why || []).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-    <div class="chips">${chips.map(([ok, t]) => `<span class="chip ${ok ? "ok" : "no"}">${esc(t)}</span>`).join("")}</div>
-    <details><summary>Bear case we beat · kill switch</summary>
-      <ul class="clean">${(p.bear || []).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-      <p class="small"><b>Exit early if:</b> ${esc(p.kill_switch)}</p>
-      ${cand && cand.tech ? `<div class="small muted">Last 90 days</div>${spark(cand.tech.spark, {label: v => "$" + fmt(v)})}` : ""}
-      <dl class="kv" style="margin-top:8px">
-        ${q.var95_1d != null ? `<dt>Bad day (95%)</dt><dd>could lose ~${money(q.var95_1d)} in a day; worst 10-day drop in 5 yrs ${sgn(cand.tech.worst_10d_drop_5y_pct)}</dd>` : ""}
-        ${q.psr != null ? `<dt>Trend is real?</dt><dd>${Math.round(q.psr * 100)}% probability (PSR)</dd>` : ""}
-        ${pat ? `<dt>Pattern memory</dt><dd>similar charts moved ${sgn(pat.median_move_pct)} in 10 days (range ${sgn(pat.likely_low_pct)} to ${sgn(pat.likely_high_pct)}); ${pat.trustworthy ? "has beaten naive guessing for this stock" : "has not beaten naive guessing here, so ignore it"} (${Math.round((pat.oos_hit_rate || 0) * 100)}% vs ${Math.round((pat.naive_hit_rate || 0) * 100)}% naive)</dd>` : ""}
-        ${lab.verdict ? `<dt>Strategy lab</dt><dd>${esc(lab.verdict)}</dd>` : ""}
-        ${ind.next_earnings ? `<dt>Next earnings</dt><dd>${esc(ind.next_earnings)}</dd>` : ""}
+    <ul class="why">${(p.why || []).slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+    <details><summary>More</summary>
+      <dl class="kv">
+        <dt>Size</dt><dd>${p.shares} shares (${money(p.cost || p.shares * entry)}) · hold ${esc(p.hold)}</dd>
+        <dt>Stop-limit</dt><dd>${fmt(p.stop_limit)} · second target ${fmt(p.t2)}</dd>
+        <dt>Conviction</dt><dd>${p.conviction}/10 · risk ${p.risk}/10</dd>
+        <dt>Risks checked</dt><dd>${(p.bear || []).map(esc).join("<br>")}</dd>
+        <dt>Sell early if</dt><dd>${esc(p.kill_switch)}</dd>
+        ${lab.votes_total ? `<dt>Strategies</dt><dd>${lab.votes_long} of ${lab.votes_total} say "own it" today</dd>` : ""}
+        ${q.var95_1d != null ? `<dt>Bad day</dt><dd>could drop ~${money(q.var95_1d)} in a day</dd>` : ""}
       </dl>
+      ${cand && cand.tech ? spark(cand.tech.spark, {label: v => "$" + fmt(v)}) : ""}
     </details>
   </article>`;
 }
 function renderToday() {
-  const b = BP.brief, c = BP.candidates || {}, pf = BP.portfolio || {}, w = BP.watch || {};
+  const b = BP.brief, c = BP.candidates || {}, w = BP.watch || {};
   const byT = Object.fromEntries((c.candidates || []).map(x => [x.ticker, x]));
   const el = $("#tab-today");
-  if (!b) { el.innerHTML = `<div class="empty">No brief yet. The desk writes one every weekday at 5:00 AM PT.</div>`; return; }
+  if (!b) { el.innerHTML = `<div class="empty">No plan yet. It arrives weekdays at 5:00 AM PT.</div>`; return; }
   const picks = (b.picks || []).filter(p => p.action === "BUY").sort((a, z) => a.rank - z.rank);
-  const rk = b.risk || {}, cap = BP.capital || 10000;
-  const riskPct = rk.open_risk_pct ?? 0;
+  const rk = b.risk || {};
+  const pos = w.positions || [];
   el.innerHTML = `
-  <div class="hero">
-    <div class="card">
-      <p class="eyebrow">${esc(b.for_session ? "Plan for " + b.for_session : b.date)} · written ${esc((b.generated_at_pt || "").slice(11, 16))} PT</p>
-      <h2>${picks.length ? `${picks.length} buy${picks.length > 1 ? "s" : ""}, ${(b.watch || []).length} on watch` : "No trades today"}</h2>
-      <p class="lead">${esc(b.one_line)}</p>
-      <p class="small muted" style="margin-top:10px">${esc(G.rule || "")}</p>
-    </div>
-    <div class="card">
-      <p class="eyebrow">Worst case if every stop hits</p>
-      <div class="big">${money(rk.open_risk_usd)} <span class="small muted">${fmt(riskPct, 1)}% of capital</span></div>
-      <div class="meter" title="Limit ${rk.limit_pct || 5}% · circuit breaker 10%"><b style="width:${Math.min(100, riskPct / 10 * 100)}%"></b><i style="left:${(rk.limit_pct || 5) * 10}%"></i><i class="hard" style="left:calc(100% - 2px)"></i></div>
-      <div class="small muted">Limit ${rk.limit_pct || 5}% · hard stop at 10% · ${rk.positions_after ?? 0}/${rk.max_positions ?? 8} positions</div>
-      ${w.open_pl != null ? `<div class="small" style="margin-top:8px">Open P/L <b class="${cls(w.open_pl)}">${money(w.open_pl)}</b> · checked ${esc((w.checked_at || "").slice(11, 16))} PT</div>` : ""}
+  <div class="summary">
+    <div><p class="eyebrow">${esc(b.for_session ? "Plan for " + b.for_session : b.date)}</p><h2>${esc(b.one_line)}</h2></div>
+    <div class="stats">
+      <div><span class="k">Buys</span><b>${picks.length}</b></div>
+      <div><span class="k">Worst case</span><b>${money(rk.open_risk_usd)}</b><span class="k">${fmt(rk.open_risk_pct, 1)}% of 5% limit</span></div>
+      <div><span class="k">Positions</span><b>${rk.positions_after ?? pos.length}/${rk.max_positions ?? 8}</b></div>
     </div>
   </div>
-  ${picks.length ? `<p class="eyebrow">Buy list · ranked</p><div class="picks">${picks.map(p => pickCard(p, byT[p.ticker])).join("")}</div>` : `<div class="empty">Nothing passed the bear case today. Cash is a position.</div>`}
+  ${picks.length ? `<div class="picks">${picks.map(p => pickCard(p, byT[p.ticker])).join("")}</div>`
+    : `<div class="empty">Nothing passed the bear case today. Cash is a position.</div>`}
   <div class="grid2">
-    <div class="card"><p class="eyebrow">Watch · buy only if…</p><div class="list">
-      ${(b.watch || []).map(x => `<div class="li"><span class="t">${esc(x.ticker)}</span><span>${esc(x.trigger)}<div class="small muted">${esc(x.reason)}</div></span><span></span></div>`).join("") || `<span class="muted small">None</span>`}
+    <div class="card"><p class="eyebrow">Watch list</p><div class="list">
+      ${(b.watch || []).map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> <b>${esc(nameOf(x, byT[x.ticker]))}</b></div><span class="small muted">${esc(x.trigger)}</span></div>`).join("") || `<span class="muted small">None</span>`}
     </div></div>
-    <div class="card"><p class="eyebrow">Your positions</p><div class="list">
-      ${(w.positions || []).map(x => `<div class="li"><span class="t">${esc(x.ticker)}</span><span>${esc(x.action)} · ${esc(x.why)}</span><span class="${cls(x.pl)}">${sgn(x.pl_pct)}</span></div>`).join("")
-        || `<span class="muted small">No open positions. Tell Claude your fills (e.g. "bought 7 ICE at 179.10") to track them.</span>`}
-    </div>
-    ${(BP.alerts || []).length ? `<details><summary>Recent alerts (${BP.alerts.length})</summary><ul class="clean small">${BP.alerts.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}
-    </div>
+    <div class="card"><p class="eyebrow">My positions</p><div class="list">
+      ${pos.map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> <b class="${cls(x.pl)}">${sgn(x.pl_pct)}</b></div><span class="small">${esc(x.action)}</span></div>`).join("")
+        || `<span class="muted small">None yet. Tell Claude: "bought 7 ICE at 179.10".</span>`}
+      ${(BP.alerts || []).length ? `<details><summary>Alerts (${BP.alerts.length})</summary><ul class="clean small">${BP.alerts.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}
+    </div></div>
   </div>
-  <details class="card" style="margin-top:16px"><summary>Rejected today (${(b.rejected || []).length}) and why</summary>
-    <div class="list">${(b.rejected || []).map(x => `<div class="li"><span class="t">${esc(x.ticker)}</span><span class="small">${esc(x.reason)}</span><span></span></div>`).join("")}</div>
-    ${(b.gaps || []).length ? `<p class="small muted">Data gaps: ${b.gaps.map(esc).join(" · ")}</p>` : ""}
+  <details class="card plain"><summary>Rejected (${(b.rejected || []).length})</summary>
+    <div class="list">${(b.rejected || []).map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> ${esc(x.name || "")}</div><span class="small muted">${esc(x.reason)}</span></div>`).join("")}</div>
   </details>`;
 }
 
 /* ---------- DIVIDENDS ---------- */
-let divFilter = "All";
+let divFilter = "High";
 function renderDividends() {
   const d = BP.dividends, el = $("#tab-dividends");
-  if (!d || !d.ranked) { el.innerHTML = `<div class="empty">Dividend ranking not built yet (runs Sundays).</div>`; return; }
-  const briefPicks = Object.fromEntries(((BP.dividends_brief || {}).picks || []).map(p => [p.ticker, p]));
+  if (!d || !d.ranked) { el.innerHTML = `<div class="empty">Dividend list not built yet (updates Sundays).</div>`; return; }
   const rows = d.ranked.filter(r => divFilter === "All" || r.confidence === divFilter);
-  const top = d.ranked.filter(r => r.confidence === "High");
-  const avgY = top.length ? top.reduce((s, r) => s + r.yield, 0) / top.length : 0;
+  const top5 = d.ranked.slice(0, 5), income = top5.reduce((s, r) => s + r.yield, 0) / top5.length * 100;
   el.innerHTML = `
-  <div class="hero">
-    <div class="card"><p class="eyebrow">Dividend income · ranked by safety-adjusted confidence</p>
-      <h2>${top.length} high-confidence payers, avg yield ${fmt(avgY, 1)}%</h2>
-      <p class="lead">Ranked by how likely the dividend keeps coming and growing, not just by how big it is. Yields above ~9% are usually traps.</p></div>
-    <div class="card"><p class="eyebrow">$10,000 spread across the top 5 would pay about</p>
-      <div class="big">${money(d.ranked.slice(0, 5).reduce((s, r) => s + r.yield, 0) / 5 * 100)}<span class="small muted"> / year</span></div>
-      <div class="small muted">Before tax. REIT dividends are taxed as ordinary income: hold them in an IRA if you can.</div></div>
+  <div class="summary">
+    <div><p class="eyebrow">Dividend income</p><h2>Ranked by how safe the dividend is, not just how big.</h2></div>
+    <div class="stats"><div><span class="k">$10k in the top 5 pays</span><b>${money(income)}/yr</b><span class="k">before tax</span></div></div>
   </div>
-  <div class="filters">${["All", "High", "Medium", "Low"].map(f => `<button class="${f === divFilter ? "on" : ""}" data-f="${f}">${f}</button>`).join("")}</div>
-  <div class="card tablewrap"><table>
-    <thead><tr><th>#</th><th>Stock</th><th class="num-r">Yield</th><th>Confidence</th><th class="num-r">$/yr per $1k</th><th>Why it's safe</th><th>Watch out</th><th>Ex-div</th></tr></thead>
-    <tbody>${rows.map((r, i) => {
-      const bp = briefPicks[r.ticker];
-      return `<tr class="exp" data-i="${i}"><td>${d.ranked.indexOf(r) + 1}</td><td><b>${esc(r.ticker)}</b> <span class="muted small">${esc(r.sector)}</span></td>
-      <td class="num-r"><b>${fmt(r.yield, 1)}%</b></td><td><span class="conf ${r.confidence}">${r.confidence}</span></td>
-      <td class="num-r">${money(r.income_per_1000)}</td><td class="small">${esc((r.pros || [])[0] || "–")}</td>
-      <td class="small">${esc((r.cons || [])[0] || "–")}</td><td class="small">${esc(r.ex_div_date || "–")}</td></tr>
-      <tr class="detail" hidden><td colspan="8">
-        <b>For:</b> ${(r.pros || []).map(esc).join(" · ") || "–"}<br><b>Against:</b> ${(r.cons || []).map(esc).join(" · ") || "none found"}<br>
-        Payout ${fmt(r.payout_eps, 0)}% of earnings · ${fmt(r.payout_fcf, 0)}% of free cash flow · ${r.cuts_10y === 0 ? "no cuts in 10 years" : (r.cuts_10y + " cut(s) in 10 years")} · 5-yr dividend growth ${sgn(r.cagr5)}<br>
-        Plan: buy near ${fmt(r.price)}, protective stop ${fmt(r.stop)} (${sgn((r.stop / r.price - 1) * 100)}), ${r.shares} shares ≈ ${money(r.annual_income)}/yr income.
-        ${bp ? `<br><b>Bear check:</b> ${esc(bp.bear)}` : ""}
-      </td></tr>`; }).join("")}</tbody></table></div>
-  <p class="small muted">Score = yield (25) + safety: payout & debt (35) + reliability: no cuts, raise streak, growth (25) + price health (15). Updated ${esc(d.generated_at)} PT.</p>`;
+  <div class="filters">${["High", "Medium", "All"].map(f => `<button class="${f === divFilter ? "on" : ""}" data-f="${f}">${f === "All" ? "All" : f + " confidence"}</button>`).join("")}</div>
+  <div class="divs">${rows.map(r => `
+    <details class="card div">
+      <summary>
+        <span class="rank">${d.ranked.indexOf(r) + 1}</span>
+        <span class="dmain"><span class="row" style="gap:8px"><span class="tag">${esc(r.ticker)}</span><b>${esc(r.name || r.ticker)}</b></span>
+          <span class="about">${esc(r.about || r.sector)}</span></span>
+        <span class="dnum"><b>${fmt(r.yield, 1)}%</b><span class="k">yield</span></span>
+        <span class="dnum"><b>${money(r.income_per_1000)}</b><span class="k">per $1k/yr</span></span>
+        <span class="conf ${r.confidence}">${r.confidence}</span>
+      </summary>
+      <ul class="why">${(r.pros || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("") || "<li>Covered by earnings</li>"}</ul>
+      ${(r.cons || []).length ? `<p class="small"><b>Watch:</b> ${(r.cons || []).slice(0, 2).map(esc).join(" · ")}</p>` : ""}
+      <p class="small muted">Buy near ${fmt(r.price)} · stop ${fmt(r.stop)} · next ex-dividend ${esc(r.ex_div_date || "–")}</p>
+    </details>`).join("")}</div>`;
   el.querySelectorAll(".filters button").forEach(b => b.onclick = () => { divFilter = b.dataset.f; renderDividends(); });
-  el.querySelectorAll("tr.exp").forEach(tr => tr.onclick = () => { const n = tr.nextElementSibling; n.hidden = !n.hidden; });
 }
 
 /* ---------- WORLD ---------- */
 function renderWorld() {
   const m = BP.macro, w = BP.world || {}, el = $("#tab-world");
-  if (!m) { el.innerHTML = `<div class="empty">World engine hasn't run yet.</div>`; return; }
+  if (!m) { el.innerHTML = `<div class="empty">World view not built yet.</div>`; return; }
   const S = m.series || {};
-  const keys = [["CL=F", "Oil"], ["NG=F", "Natural gas"], ["GC=F", "Gold"], ["HG=F", "Copper"], ["DX-Y.NYB", "US dollar"],
-                ["^TNX", "10-yr yield"], ["^VIX", "VIX (fear)"], ["EURUSD=X", "EUR/USD"], ["JPY=X", "USD/JPY"], ["CNY=X", "USD/CNY"],
-                ["^STOXX50E", "Europe"], ["^N225", "Japan"], ["^HSI", "Hong Kong"], ["EEM", "Emerging mkts"], ["BTC-USD", "Bitcoin"], ["HYG", "Junk bonds"]];
+  const keys = [["CL=F", "Oil"], ["GC=F", "Gold"], ["NG=F", "Natural gas"], ["HG=F", "Copper"], ["DX-Y.NYB", "US dollar"],
+                ["^TNX", "10-yr yield"], ["^VIX", "Fear index"], ["EURUSD=X", "Euro"], ["JPY=X", "Yen (USD/JPY)"],
+                ["^STOXX50E", "Europe"], ["^N225", "Japan"], ["^HSI", "Hong Kong"]];
   const tilt = (BP.candidates || {}).sector_tilt || m.sector_tilt || {};
   const why = m.sector_why || {};
+  const items = [...(w.themes || []).map(t => ({level: t.level, title: t.title, body: t.so_what})),
+                 ...(m.signals || []).map(s => ({level: s.level, title: s.title, body: s.impact}))].slice(0, 7);
   el.innerHTML = `
-  <div class="hero">
-    <div class="card"><p class="eyebrow">World mood · ${esc(m.mood)}</p>
-      <h2>${esc(w.headline || "What the markets are signalling")}</h2>
-      <p class="lead">Rates, the dollar, commodities, fear gauges and foreign markets, translated into which US sectors win or lose.</p></div>
-    <div class="card"><p class="eyebrow">Coming up (PT)</p><div class="list">
-      ${(w.calendar || []).map(c => `<div class="li" style="grid-template-columns:150px 1fr"><span class="small"><b>${esc(c.when_pt)}</b></span><span class="small">${esc(c.event)} <span class="muted">${esc(c.why || "")}</span></span></div>`).join("")
-        || `<span class="small muted">Calendar is filled by the morning brief (Fed, CPI, jobs, OPEC, earnings).</span>`}
-    </div></div>
+  <div class="summary">
+    <div><p class="eyebrow">World · ${esc(m.mood)}</p><h2>${esc(w.headline || "What's moving markets, and who it helps or hurts.")}</h2></div>
   </div>
   <div class="grid2" style="margin-top:0">
-    <div class="card"><p class="eyebrow">What's moving and what it means</p>
-      ${(w.themes || []).map(t => `<div class="signal"><span class="ic ${t.level}">${t.level === "good" ? "✓" : t.level === "bad" ? "!" : "•"}</span>
-        <div><b>${esc(t.title)}</b> <span class="small muted">${esc(t.lens)}</span><div class="small">${esc(t.what)}</div><div class="small muted">→ ${esc(t.so_what)}</div></div></div>`).join("")}
-      ${(m.signals || []).map(s => `<div class="signal"><span class="ic ${s.level}">${s.level === "good" ? "✓" : s.level === "bad" ? "!" : "•"}</span>
-        <div><b>${esc(s.title)}</b><div class="small muted">→ ${esc(s.impact)}</div></div></div>`).join("")}
+    <div class="card"><p class="eyebrow">What's happening</p>
+      ${items.map(s => `<details class="signal"><summary><span class="ic ${s.level}">${s.level === "good" ? "✓" : s.level === "bad" ? "!" : "•"}</span>${esc(s.title)}</summary><p class="small muted">${esc(s.body)}</p></details>`).join("")}
     </div>
-    <div class="card"><p class="eyebrow">Sector winds (−2 headwind … +2 tailwind)</p>
+    <div class="card"><p class="eyebrow">Sector winds</p>
       ${Object.entries(tilt).sort((a, b) => b[1] - a[1]).map(([s, v]) => {
         const wd = Math.abs(v) / 2 * 50;
         return `<div class="tilt" title="${esc((why[s] || []).join(' · ') || 'neutral')}"><span>${esc(s)}</span>
           <span class="axis"><b style="${v >= 0 ? `left:50%;width:${wd}%;background:var(--pos)` : `right:50%;width:${wd}%;background:var(--neg)`}"></b></span>
           <span class="val">${v > 0 ? "+" : ""}${v}</span></div>`; }).join("")}
-      <p class="small muted">Hover a row to see why. These nudge the screener's ranking.</p>
+      <p class="small muted">Blue = tailwind, orange = headwind.</p>
     </div>
   </div>
-  <p class="eyebrow" style="margin-top:20px">Key markets · last 60 days</p>
-  <div class="tiles">${keys.filter(([k]) => S[k]).map(([k, name]) => {
+  ${(w.calendar || []).length ? `<div class="card" style="margin-top:16px"><p class="eyebrow">Coming up (PT)</p><div class="list">${w.calendar.map(c => `<div class="li2"><b class="small">${esc(c.when_pt)}</b><span class="small">${esc(c.event)}</span></div>`).join("")}</div></div>` : ""}
+  <div class="tiles" style="margin-top:16px">${keys.filter(([k]) => S[k]).map(([k, name]) => {
     const s = S[k], ch = s.group === "Rates" ? s.m1_pts : s.m1;
-    return `<div class="tile"><div class="k">${name}</div><div class="v">${fmt(s.last, s.last > 1000 ? 0 : 2)}${s.group === "Rates" ? "%" : ""}</div>
-      <div class="chg ${cls(ch)}">${s.group === "Rates" ? (ch > 0 ? "+" : "") + fmt(ch) + " pts" : sgn(ch)} <span class="muted" style="font-weight:400">1 mo</span></div>
+    return `<div class="tile"><div class="k">${name}</div><div class="v">${fmt(s.last, s.last > 1000 ? 0 : 2)}${s.group === "Rates" ? "%" : ""}
+      <span class="chg ${cls(ch)}">${s.group === "Rates" ? (ch > 0 ? "+" : "") + fmt(ch) + "pt" : sgn(ch)}</span></div>
       ${spark(s.spark, {label: v => fmt(v, v > 1000 ? 0 : 2)})}</div>`; }).join("")}</div>
-  <p class="small muted">Updated ${esc(m.generated_at)} PT. Prices are facts; the themes above add politics, policy and geopolitics from the news.</p>`;
+  <p class="small muted">Changes are over 1 month.</p>`;
+}
+
+/* ---------- AI & TECH ---------- */
+let aiLayer = "All";
+function renderAI() {
+  const A = BP.theme_ai, B = BP.theme_ai_brief || {}, el = $("#tab-ai");
+  if (!A) { el.innerHTML = `<div class="empty">AI radar not built yet (runs weekdays 4:30 AM PT).</div>`; return; }
+  const byT = Object.fromEntries(A.ranked.map(r => [r.ticker, r]));
+  const callTone = c => c === "Overweight" ? "good" : c === "Underweight" ? "serious" : "warn";
+  const bLayer = Object.fromEntries((B.layers || []).map(l => [l.layer, l]));
+  const picks = (B.picks || []).filter(p => p.action === "BUY");
+  const layers = ["All", ...A.layers.map(l => l.layer)];
+  const rows = A.ranked.filter(r => aiLayer === "All" || r.layer === aiLayer).slice(0, aiLayer === "All" ? 15 : 12);
+  const fin = r => r.fin || {};
+  el.innerHTML = `
+  <div class="summary">
+    <div><p class="eyebrow">AI & Tech radar</p><h2>${esc(B.headline || "Where the AI money is flowing, layer by layer.")}</h2></div>
+    <div class="stats">
+      ${A.hyperscaler_capex_growth != null ? `<div><span class="k">Big-tech AI spending</span><b class="${cls(A.hyperscaler_capex_growth)}">${sgn(A.hyperscaler_capex_growth, 0)}</b><span class="k">vs last year</span></div>` : ""}
+      ${A.semis_etf ? `<div><span class="k">Chip stocks vs S&P</span><b class="${cls(A.semis_etf.vs_spy_3m)}">${sgn(A.semis_etf.vs_spy_3m, 0)}</b><span class="k">3 months</span></div>` : ""}
+    </div>
+  </div>
+  <p class="eyebrow">Where to go</p>
+  <div class="layers">${A.layers.map(l => `
+    <button class="card layer ${aiLayer === l.layer ? "sel" : ""}" data-l="${esc(l.layer)}">
+      <span class="pill gate-${callTone(l.call)}"><span class="sw"></span>${l.call}</span>
+      <b>${esc(l.layer)}</b>
+      <span class="about">${esc((bLayer[l.layer] || {}).why || l.role)}</span>
+      <span class="lmeta"><span class="${cls(l.vs_spy_3m)}">${sgn(l.vs_spy_3m, 0)} vs S&P</span> · ${l.above_50d_pct}% rising</span>
+    </button>`).join("")}</div>
+  ${picks.length ? `<p class="eyebrow" style="margin-top:22px">AI picks that survived the bear case</p><div class="picks">${picks.map(p => pickCard(p, byT[p.ticker])).join("")}</div>` : ""}
+  <div class="row" style="justify-content:space-between;margin-top:22px"><p class="eyebrow" style="margin:0">Ranked ${aiLayer === "All" ? "across all layers" : "· " + esc(aiLayer)}</p>
+    ${aiLayer !== "All" ? `<button class="iconbtn" data-l="All">Show all</button>` : ""}</div>
+  <div class="divs" style="margin-top:10px">${rows.map((r, i) => {
+    const f = fin(r), tone = r.news.tone, lb = r.lab || {};
+    const points = (r.pros || []).slice(0, 3);
+    return `<details class="card div">
+      <summary style="grid-template-columns:26px 1fr 84px 70px 70px">
+        <span class="rank">${A.ranked.indexOf(r) + 1}</span>
+        <span class="dmain"><span class="row" style="gap:8px"><span class="tag">${esc(r.ticker)}</span><b>${esc(r.name || r.ticker)}</b><span class="chip">${esc(r.layer)}</span></span>
+          <span class="about">${esc(r.about || "")}</span></span>
+        <span class="dnum"><b>${fmt(r.health, 0)}</b><span class="k">health</span></span>
+        <span class="dnum"><b class="${tone === "+" ? "up" : tone === "−" ? "down" : ""}">${tone === "+" ? "Good" : tone === "−" ? "Bad" : "Mixed"}</b><span class="k">news</span></span>
+        <span class="dnum"><b class="${cls(r.tech.rs_vs_spy_3m)}">${sgn(r.tech.rs_vs_spy_3m, 0)}</b><span class="k">vs S&P</span></span>
+      </summary>
+      <ul class="why">${points.map(x => `<li>${esc(x)}</li>`).join("") || `<li>${r.tech.price > r.tech.sma200 ? "In a long-term uptrend" : "No standout strengths right now"}</li>`}</ul>
+      ${(r.flags || []).length ? `<p class="small"><b>Watch:</b> ${r.flags.slice(0, 3).map(esc).join(" · ")}</p>` : ""}
+      <div class="nums" style="margin-top:8px">
+        <div class="num"><div class="k">Buy near</div><div class="v">${fmt(r.plan.entry_zone[0])}–${fmt(r.plan.entry_zone[1])}</div></div>
+        <div class="num"><div class="k">Stop</div><div class="v">${fmt(r.plan.stop_loss)}</div><div class="d down">${r.plan.stop_pct}%</div></div>
+        <div class="num"><div class="k">Target</div><div class="v">${fmt(r.plan.target1)}</div><div class="d up">+${r.plan.target1_pct}%</div></div>
+      </div>
+      <dl class="kv" style="margin-top:10px">
+        <dt>Sales</dt><dd>${sgn(f.rev_growth_yoy, 0)} a year${f.rev_accel_pts != null ? (f.rev_accel_pts >= 0 ? ", speeding up" : ", slowing") : ""} · gross margin ${fmt(f.gross_margin, 0)}%</dd>
+        <dt>Cash</dt><dd>${f.fcf_margin != null ? fmt(f.fcf_margin, 0) + "% of sales becomes free cash" : "–"} · ${f.net_cash != null ? (f.net_cash > 0 ? "net cash " : "net debt ") + money(Math.abs(f.net_cash) / 1e9) + "B" : ""}</dd>
+        <dt>Price</dt><dd>${f.fwd_pe ? fmt(f.fwd_pe, 0) + "x next year's earnings" : "no forward P/E"} · ${esc(r.phase?.label || "")} phase since ${esc(r.phase?.since || "")}</dd>
+        ${lb.votes_total ? `<dt>Strategies</dt><dd>${lb.votes_long} of ${lb.votes_total} say "own it" today</dd>` : ""}
+        ${r.news.headlines?.length ? `<dt>Headlines</dt><dd>${r.news.headlines.slice(0, 2).map(esc).join("<br>")}</dd>` : ""}
+      </dl>
+      ${spark(r.tech.spark, {label: v => "$" + fmt(v)})}
+    </details>`; }).join("")}</div>
+  ${(B.avoid || []).length ? `<details class="card plain"><summary>Avoid for now (${B.avoid.length})</summary><div class="list">${B.avoid.map(x => `<div class="li2"><div><span class="tag">${esc(x.ticker)}</span> ${esc(x.name || "")}</div><span class="small muted">${esc(x.reason)}</span></div>`).join("")}</div></details>` : ""}
+  <p class="small muted">Health = sales growth, margins, cash and debt from the last 5 quarters. News = simple headline tone. Updated ${esc(A.generated_at)} PT.</p>`;
+  el.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { aiLayer = aiLayer === b.dataset.l ? "All" : b.dataset.l; renderAI(); });
 }
 
 /* ---------- TRACK RECORD ---------- */
@@ -463,7 +539,7 @@ function renderScreener() {
   el.querySelectorAll("tr.exp").forEach(tr => tr.onclick = () => { const n = tr.nextElementSibling; n.hidden = !n.hidden; });
 }
 
-renderToday(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
+renderToday(); renderAI(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
 openTab((location.hash || "#today").slice(1).replace(/[^a-z]/g, "") || "today");
 $("#foot").innerHTML = `Built ${esc(BP.built_at)} PT · refreshes every 5 min ·
   <a href="http://localhost:8899" target="_blank">Vibe-Trading research UI</a> ·

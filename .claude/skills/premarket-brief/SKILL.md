@@ -27,6 +27,10 @@ derivatives layer, and write `$BEARPROOF_HOME/data/world_latest.json`. In the br
 on which sectors have tailwinds or headwinds and why. A candidate in a sector with a `bad`
 world theme against it needs an explicit rebuttal in Step 3.
 
+## Step 1b: AI & Tech radar
+Run the `ai-radar` skill steps 1-4 (light: top 5 names). Its BUYs compete with the main candidates for the same
+gate slots and risk budget; pick the best overall, not one of each.
+
 ## Step 2: PROSECUTION (bear case first, for every candidate)
 Run in parallel: spawn subagents (Agent tool), 3-4 tickers each, with this brief:
 > "You are a short-seller. For each ticker, build the strongest evidence-based case that it will FALL or
@@ -108,16 +112,19 @@ Open risk if all stops hit: $<x> = <x>% of capital (limit 5%) · Positions after
 · Trail rest 2×ATR · Exit on kill switch · No averaging down.
 ```
 
-Also write **`$BEARPROOF_HOME/data/brief_latest.json`** (the dashboard renders it; keep text short):
+Also write **`$BEARPROOF_HOME/data/brief_latest.json`** (the dashboard renders it). **Dashboard text rules:**
+full company name; `about` = what the company does in ≤ 10 plain words a 12-year-old understands;
+`why` = exactly 3 points, ≤ 8 words each, each with a number; `one_line` ≤ 15 words; no jargon (say
+"cash flow", not "FCF"; "moves less than the market", not "beta 0.17"). Detail belongs in the markdown report.
 ```json
 {"date":"YYYY-MM-DD","for_session":"Mon Dec 14","generated_at_pt":"<ISO PT>","one_line":"...",
- "picks":[{"ticker":"ICE","sector":"Financials","action":"BUY","rank":1,"conviction":7,"risk":2,
+ "picks":[{"ticker":"ICE","name":"Intercontinental Exchange","about":"Owns the NYSE and runs trading, clearing and market data","sector":"Financials","action":"BUY","rank":1,"conviction":7,"risk":2,
    "buy_zone":[178.31,180.04],"stop":172.26,"stop_limit":170.54,"t1":193.02,"t2":203.40,"hold":"3-6 wks",
-   "shares":7,"cost":1254,"why":["≤3 short bullets"],"bear":["≤3 short bullets: point → why it lost"],
+   "shares":7,"cost":1254,"why":["Sales up 15% with record cash flow","≤3 bullets, ≤8 words, each with a number"],"bear":["≤2 bullets, ≤10 words: risk: why it's OK"],
    "kill_switch":"...","indicators":{"trend":true,"rsi":58.9,"vs_spy_6m":35.0,"rev_growth":14.7,
    "fwd_pe":20.2,"analyst_upside":10.6,"news_tone":"+","next_earnings":"2027-02-04"}}],
- "watch":[{"ticker":"NDAQ","trigger":"...","reason":"..."}],
- "rejected":[{"ticker":"V","reason":"..."}],
+ "watch":[{"ticker":"NDAQ","name":"Nasdaq","about":"≤8 words","trigger":"Wait for a dip to 106–108","reason":"..."}],
+ "rejected":[{"ticker":"V","name":"Visa","reason":"≤10 words"}],
  "risk":{"open_risk_usd":97.24,"open_risk_pct":0.97,"limit_pct":5,"positions_after":2,"max_positions":8},
  "gaps":["..."]}
 ```

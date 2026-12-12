@@ -13,7 +13,7 @@ import yfinance as yf
 from . import gate as gate_mod
 from . import lab, patterns, quant, risk as risk_mod
 from .config import DATA, load_config, read_json, stamp, write_json
-from .data import download, frame, load_universe
+from .data import about, short_name, download, frame, load_universe
 from .indicators import atr, current_phase, macd_hist, pct, rsi
 
 SECTOR_ETF = {
@@ -84,6 +84,8 @@ def fundamentals(tk: str) -> dict:
     except Exception:
         info = {}
     f = {k: info.get(k) for k in FUND_KEYS}
+    f["long_name"] = info.get("longName") or info.get("shortName")
+    f["about"] = about(info.get("longBusinessSummary"))
     f["earnings_date"] = None
     try:
         cal = t.calendar
@@ -215,6 +217,8 @@ def run(limit: int | None = None, tickers: list[str] | None = None, deep: bool =
         f = fundamentals(r["ticker"])
         fs, flags = fundamental_score(f, t["price"])
         r["fund"], r["fund_score"], r["red_flags"] = f, fs, flags
+        r["name"] = short_name(f.get("long_name") or r.get("name"))
+        r["about"] = f.get("about") or r.get("industry", "")
         r["plan"] = risk_mod.plan(t["price"], t["atr"], t["sma20"], cap, R, size_multiplier=g.size_multiplier or 0.5,
                                   beta=t["beta"], rsi=t["rsi14"], max_dd_6m=t["max_dd_6m_pct"],
                                   earnings_date=f.get("earnings_date"), debt_to_equity=f.get("debtToEquity"))

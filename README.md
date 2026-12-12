@@ -17,6 +17,7 @@ clock, and keeps score of its own calls.
 ## How it works
 
 ```
+ 4:30 AM PT   bearproof ai ─► AI-stack layers + ~50 AI names
  5:00 AM PT ─┐
              ▼
   bearproof world ──► macro signals + sector tilt (−2…+2)
@@ -67,6 +68,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 |---|---|
 | `bearproof world` | Rates, curve, USD and FX, oil, gas, gold, copper/gold, VIX term structure, credit, global indices → signals + sector tilt |
 | `bearproof screen` | Full scan + risk plans + quant + pattern memory + strategy lab |
+| `bearproof ai` | AI & Tech radar: chips, chip equipment, data centers, power, cloud, AI software. Layer heat ("where to go"), statement health, news tone, lab votes |
 | `bearproof dividends` | Safety-adjusted dividend ranking (FCF payout, cuts, streak, traps) |
 | `bearproof watch` | Price check: EXIT / TRIM / HOLD / ADD recommendations, loss-limit alarms |
 | `bearproof validate` | Checks the brief against the mandate; non-zero exit lists the problems |

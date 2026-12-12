@@ -21,7 +21,7 @@ import pandas as pd
 import yfinance as yf
 
 from .config import DATA, PT, load_config, stamp, write_json
-from .data import download, frame, load_universe
+from .data import about, short_name, download, frame, load_universe
 from .indicators import atr
 
 OUT = DATA / "dividends_latest.json"
@@ -73,7 +73,8 @@ def deep(tk: str) -> dict:
         avg_yield_5y=info.get("fiveYearAvgDividendYield"),
         ex_div_date=datetime.fromtimestamp(ex, PT).date().isoformat() if isinstance(ex, (int, float)) else None,
         rev_growth=round(info["revenueGrowth"] * 100, 1) if info.get("revenueGrowth") is not None else None,
-        fwd_pe=info.get("forwardPE"), analyst_target=info.get("targetMeanPrice"), name=info.get("shortName"),
+        fwd_pe=info.get("forwardPE"), analyst_target=info.get("targetMeanPrice"),
+        name=short_name(info.get("longName") or info.get("shortName")), about=about(info.get("longBusinessSummary")),
     )
 
 

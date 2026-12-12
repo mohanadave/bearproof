@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 import sys
 import time
 
@@ -70,3 +71,34 @@ def frame(px: pd.DataFrame, ticker: str) -> pd.DataFrame | None:
         return px.dropna(subset=["Close"])
     except KeyError:
         return None
+
+
+_VERBS = r"\b(provides|operates|engages|designs|develops|manufactures|offers|owns|sells|produces|discovers|focuses|" \
+         r"distributes|delivers|creates|researches|explores|acquires|invests|markets|retails|is a|is an|operates as)\b"
+
+
+def about(summary: str | None, max_len: int = 95) -> str:
+    """One plain line from a long business summary: 'Runs stock exchanges and clearing houses…'."""
+    if not summary:
+        return ""
+    txt = re.sub(r"\b(Inc|Corp|Co|Ltd|Plc|N\.V|S\.A|L\.P|U\.S|No|St)\.", r"\1", summary.strip())
+    first = re.split(r"(?<=[A-Za-z0-9\)])\.\s+(?=[A-Z])", txt, maxsplit=1)[0].rstrip(".")
+    m = re.search(_VERBS, first)
+    text = first[m.start():] if m else first
+    text = re.split(r",? (in|across) (the United States|North America|the U\.S\.|over \d+|more than \d+|approximately)"
+                    r"|,? worldwide|,? internationally|,? globally", text)[0]
+    text = re.sub(r"^(self-administered and self-managed |a |an )", "", text, flags=re.I)
+    text = re.sub(r"^is (a|an) ", "", text)
+    text = re.sub(r"^engages in the provision of ", "provides ", text)
+    text = re.sub(r"^engages in (the )?", "", text)
+    text = re.sub(r"^operates as (a|an) ", "", text)
+    if len(text) > max_len:
+        cut = text[:max_len].rsplit(" ", 1)[0].rstrip(",;: ")
+        text = re.sub(r",? (and|or|the|of|to|for|with)$", "", cut)
+    return text[:1].upper() + text[1:]
+
+
+def short_name(name: str | None) -> str:
+    """'Verizon Communications Inc.' -> 'Verizon Communications'."""
+    return re.sub(r",?\s+(Inc|Incorporated|Corp|Corporation|Co|Company|Ltd|Limited|plc|PLC|N\.V|S\.A|Holdings?|Group, Inc)\.?$", "",
+                  (name or "").strip()) or (name or "")
