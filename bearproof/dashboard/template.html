@@ -228,6 +228,25 @@ details.wtile p{margin:10px 0 0;color:var(--ink2)}
 .nowline{margin-top:6px;font-size:13px}
 .live{font-weight:600;color:var(--ink)}.live b{font-weight:600;margin-left:4px}
 .ext{color:var(--ink3);font-weight:500;margin-left:6px}
+
+.searchwrap{position:relative;flex:3;max-width:560px;min-width:240px}
+#q{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
+#q:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.qres{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);max-height:440px;overflow:auto;padding:6px}
+.qrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px}
+.qrow:hover,.qrow:focus-visible{background:var(--surface)}
+.qn{display:flex;flex-direction:column;min-width:0}.qn b{font-size:14px}.qn span{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qgo{font-size:12px;font-weight:600;color:var(--accent)}
+.qmsg{font-size:12px;color:var(--ink3);padding:6px 10px}
+.loading{display:flex;gap:16px;align-items:center}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--accent);animation:sp 0.9s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.reco{border-width:2px}.reco-good{border-color:var(--good)}.reco-warn{border-color:var(--warn)}.reco-bad{border-color:var(--bad)}
+.recohead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.recocall{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.btn{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:9px 14px;border-radius:10px}
+.btn[disabled]{opacity:.55;cursor:default}
+@media (max-width:820px){.searchwrap{order:5;max-width:none;flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -236,6 +255,8 @@ details.wtile p{margin:10px 0 0;color:var(--ink2)}
   <div class="bar">
     <div class="brand"><i>B</i>Bearproof</div>
     <span id="gatePill"></span>
+    <div class="searchwrap"><input id="q" type="search" autocomplete="off" placeholder="Search stocks & ETFs: nvidia, gold etf, indian banks…" aria-label="Search">
+      <div id="qres" class="qres" hidden></div></div>
     <div class="spacer"></div>
     <div class="clock"><span class="dot" id="mktDot"></span><span id="mktText"></span></div>
     <button class="iconbtn" id="themeBtn" title="Toggle light/dark">◐</button>
@@ -343,6 +364,81 @@ function openTab(name) {
   try { history.replaceState(null, "", "#" + name); } catch (e) {}
 }
 tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+/* ---------- SEARCH (needs `bearproof serve`) ---------- */
+const LIVE = location.protocol.startsWith("http");
+let searchTimer = null;
+function initSearch() {
+  const box = $("#q"), out = $("#qres");
+  if (!LIVE) { box.placeholder = "Search works at http://localhost:8765"; box.disabled = true; return; }
+  const run = async () => {
+    const q = box.value.trim();
+    if (q.length < 2) { out.hidden = true; return; }
+    out.hidden = false; out.innerHTML = `<div class="qmsg">Searching…</div>`;
+    try {
+      const r = await (await fetch("/api/search?q=" + encodeURIComponent(q))).json();
+      out.innerHTML = (r.understood ? `<div class="qmsg">Understood: ${esc(r.understood)}</div>` : "") +
+        (r.results.map(x => `<button class="qrow" data-t="${esc(x.ticker)}"><span class="tag">${esc(x.ticker.replace(".NS", ""))}</span>
+          <span class="qn"><b>${esc(x.name)}</b><span>${esc([x.kind === "etf" ? "ETF" : "", x.market !== "US" ? x.market : "", x.group, x.about].filter(Boolean).join(" · ").slice(0, 90))}</span></span>
+          <span class="qgo">Analyze →</span></button>`).join("") || `<div class="qmsg">No matches. Try a ticker or company name.</div>`);
+      out.querySelectorAll(".qrow").forEach(b => b.onclick = () => { out.hidden = true; box.value = ""; analyzeTicker(b.dataset.t); });
+    } catch (e) { out.innerHTML = `<div class="qmsg">Search failed: ${esc(e.message)}</div>`; }
+  };
+  box.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(run, 300); });
+  box.addEventListener("keydown", e => {
+    if (e.key === "Enter") { const first = out.querySelector(".qrow"); if (first) first.click(); else if (/^[A-Za-z.\-^=&]{1,15}$/.test(box.value.trim())) { out.hidden = true; analyzeTicker(box.value.trim()); } }
+    if (e.key === "Escape") out.hidden = true;
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".searchwrap")) out.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== box) { e.preventDefault(); box.focus(); } });
+}
+async function analyzeTicker(t, force = false) {
+  openTab("deep");
+  $("#tab-deep").innerHTML = `<div class="card loading"><div class="spin"></div><div><b>Analyzing ${esc(t.toUpperCase())}…</b>
+    <p class="small muted" style="margin:4px 0 0">Running all 14 strategies, quant and luck checks, pattern memory, trend history, 8 quarters of financials and the latest news. About 5–15 seconds.</p></div></div>`;
+  try {
+    const d = await (await fetch(`/api/analyze?t=${encodeURIComponent(t)}${force ? "&force=1" : ""}`)).json();
+    if (d.error) { $("#tab-deep").innerHTML = `<div class="empty">${esc(d.error)}</div>`; return; }
+    BP.dossiers = BP.dossiers || {dossiers: []};
+    BP.dossiers.dossiers = [d, ...BP.dossiers.dossiers.filter(x => x.ticker !== d.ticker)];
+    deepSel = d.ticker; renderDeep(); window.scrollTo({top: 0});
+  } catch (e) { $("#tab-deep").innerHTML = `<div class="empty">Analysis failed: ${esc(e.message)}</div>`; }
+}
+function recoBox(d) {
+  const r = d.reco, db = d.debate, cur = d.currency || "$";
+  if (!r && !db) return "";
+  const final = db && db.state === "done";
+  const call = final ? db.call : r.call;
+  const tone = /BUY/.test(call) ? "good" : call === "WATCH" ? "warn" : "bad";
+  const p = d.plan, entry = (p.entry_zone[0] + p.entry_zone[1]) / 2;
+  return `<div class="card reco reco-${tone}">
+    <div class="recohead"><div><p class="eyebrow">${final ? "Final verdict after bear-vs-bull debate" : "Our call (mechanical, from the scorecard)"}</p>
+      <div class="recocall">${esc(call)}${final && db.conviction ? ` <span class="small muted">conviction ${db.conviction}/10</span>` : ""}</div>
+      <p class="small" style="margin:4px 0 0">${esc(final ? db.one_line : r.reasons.join(" · "))}</p></div>
+      ${LIVE && !final ? `<button class="btn" id="debateBtn" ${db && db.state === "running" ? "disabled" : ""}>${db && db.state === "running" ? "Debate running… (~5–15 min)" : "Run full bear-vs-bull debate"}</button>` : ""}
+    </div>
+    <div class="nums" style="margin-top:12px">
+      <div class="num"><div class="k">Buy zone</div><div class="v">${cur}${fmt((final && db.buy_zone || p.entry_zone)[0])}–${fmt((final && db.buy_zone || p.entry_zone)[1])}</div></div>
+      <div class="num"><div class="k">Stop</div><div class="v">${cur}${fmt(final && db.stop || p.stop_loss)}</div><div class="d down">${p.stop_pct}%</div></div>
+      <div class="num"><div class="k">Target · ${esc(final && db.eta || etaText(null, p))}</div><div class="v">${cur}${fmt(final && db.t1 || p.target1)}</div><div class="d up">+${p.target1_pct}%</div></div>
+    </div>
+    ${final ? `<ul class="why">${(db.why || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${(db.bear || []).length ? `<p class="small"><b>Bear case:</b> ${db.bear.map(esc).join(" · ")}</p>` : ""}${db.trigger ? `<p class="small"><b>Buy if:</b> ${esc(db.trigger)}</p>` : ""}`
+      : `<p class="small" style="margin:10px 0 0"><span class="up">✓ ${r.positives.map(esc).join(" · ") || "–"}</span><br><span class="down">✕ ${r.negatives.map(esc).join(" · ") || "none"}</span></p>`}
+    <p class="small muted" style="margin:8px 0 0">${p.shares} shares (${cur}${fmt(p.position_value, 0)}) · risk ${p.risk_factor}/10${d.track === "growth" ? " · growth track (wide stop, small size)" : ""} · market gate ${esc(r ? r.gate : "")}</p>
+  </div>`;
+}
+function wireDebate(d) {
+  const b = document.getElementById("debateBtn");
+  if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = "Debate running… (~5–15 min)";
+    await fetch("/api/debate?t=" + encodeURIComponent(d.ticker), {method: "POST"});
+    const poll = setInterval(async () => {
+      const s = await (await fetch("/api/debate?t=" + encodeURIComponent(d.ticker))).json();
+      if (s.state === "done") { clearInterval(poll); analyzeTicker(d.ticker, true); }
+    }, 20000);
+  };
+}
 
 /* ---------- shared: live price + target ETA ---------- */
 function etaText(hold, plan) {
@@ -758,9 +854,10 @@ function renderDeep() {
         <div class="small muted" style="margin-top:6px">${v.good} good · ${v.caution} caution · ${v.bad} bad</div></div>
     </div>
     <div class="perf">${[["1M", d.perf.r1m], ["3M", d.perf.r3m], ["6M", d.perf.r6m], ["1Y", d.perf.r1y], ["5Y", d.perf.r5y]].map(([k, val]) => `<div><span class="k">${k}</span><b class="${cls(val)}">${sgn(val, 0)}</b></div>`).join("")}
-      <div><span class="k">Price</span><b>$${fmt(d.tech.price)}</b></div><div><span class="k">52-wk range</span><b class="small">${fmt(d.chart.lo52)}–${fmt(d.chart.hi52)}</b></div></div>
+      <div><span class="k">Price</span><b>${d.currency || "$"}${fmt(d.tech.price)}</b></div><div><span class="k">52-wk range</span><b class="small">${fmt(d.chart.lo52)}–${fmt(d.chart.hi52)}</b></div></div>
     ${priceChart(d)}
   </div>
+  ${d.reco || d.debate ? `<div style="margin-top:16px">${recoBox(d)}</div>` : ""}
   <p class="eyebrow" style="margin-top:22px">Scorecard · ${d.marks.length} markers</p>
   <div class="score">${groups.map(g => `<div class="card sg"><p class="eyebrow">${esc(g)}</p>${d.marks.filter(m => m.group === g).map(m => `
     <div class="mk2" title="${esc(m.note)}"><span class="st ${m.status}" aria-label="${WORD[m.status]}">${ICON[m.status]}</span>
@@ -805,6 +902,7 @@ function renderDeep() {
   </div>
   <p class="small muted">Built ${esc(BP.dossiers.generated_at)} PT. All numbers from tested code; news tone is a simple headline count. The morning agent reads the full articles.</p>`;
   el.querySelectorAll(".picker button").forEach(b => b.onclick = () => { deepSel = b.dataset.t; renderDeep(); window.scrollTo({top: 0}); });
+  wireDebate(d);
 }
 const MONTHS_JS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function openDeep(t) { deepSel = t; renderDeep(); openTab("deep"); window.scrollTo({top: 0}); }
@@ -860,7 +958,7 @@ function renderScreener() {
   el.querySelectorAll("tr.exp").forEach(tr => tr.onclick = () => { const n = tr.nextElementSibling; n.hidden = !n.hidden; });
 }
 
-renderToday(); renderDeep(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
+initSearch(); renderToday(); renderDeep(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
 openTab((location.hash || "#today").slice(1).replace(/[^a-z]/g, "") || "today");
 $("#foot").innerHTML = `Built ${esc(BP.built_at)} PT · refreshes every 5 min ·
   <a href="http://localhost:8899" target="_blank" id="lnk-vibe"><span class="dot" id="st-vibe"></span> Vibe-Trading research UI</a> ·
@@ -872,7 +970,7 @@ async function ping(url, dot, link) {
 }
 Promise.all([ping("http://localhost:8899/", "#st-vibe", "#lnk-vibe"), ping("http://localhost:8000/docs", "#st-ait", "#lnk-ait")])
   .then(([a, b]) => { if (!a || !b) $("#svc-hint").textContent = " (gray = offline: run `bearproof schedule install`)"; });
-setTimeout(() => location.reload(), 300000);
+setTimeout(function reloadIfIdle() { if (document.activeElement && document.activeElement.id === "q" || (location.hash || "").includes("deep")) return setTimeout(reloadIfIdle, 300000); location.reload(); }, 300000);
 </script>
 </body>
 </html>

@@ -74,6 +74,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 | `bearproof validate` | Checks the brief against the mandate; non-zero exit lists the problems |
 | `bearproof ledger record\|score` | Track record: target-first vs stop-first, best/worst excursion, by conviction |
 | `bearproof dashboard --open` | One clean page: Today · Dividends · World · Track record · Screener |
+| `bearproof serve` | Dashboard at http://localhost:8765 with natural-language search; analyze any stock/ETF on demand, optional full agent debate |
 | `bearproof run <skill>` | Headless Claude Code run (used by schedules) |
 
 ## The rules it lives by

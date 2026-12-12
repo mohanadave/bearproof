@@ -165,6 +165,11 @@ def cmd_close(a):
     _rebuild()
 
 
+def cmd_serve(a):
+    from .server import serve
+    serve(a.port)
+
+
 def cmd_dashboard(a):
     from .dashboard import build
     p = build()
@@ -213,7 +218,7 @@ def cmd_schedule(a):
     uid = os.getuid()
     exe = Path(sys.executable).with_name("bearproof")
     cfg = C.load_config()["integrations"]
-    services = {}
+    services = {"dashboard": ([str(exe), "serve"], C.REPO)}
     if cfg.get("vibe_trading_dir"):
         vt = Path(cfg["vibe_trading_dir"])
         services["vibe-ui"] = ([str(vt / ".venv/bin/vibe-trading"), "serve", "--port", "8899"], vt)
@@ -298,6 +303,8 @@ def main(argv=None):
     s = sub.add_parser("close", help="record a real sell")
     s.add_argument("ticker"); s.add_argument("price", type=float)
     s.set_defaults(f=cmd_close)
+    s = sub.add_parser("serve", help="dashboard + search + on-demand analysis at http://localhost:8765")
+    s.add_argument("--port", type=int, default=8765); s.set_defaults(f=cmd_serve)
     s = sub.add_parser("dashboard", help="rebuild the dashboard")
     s.add_argument("--open", action="store_true")
     s.set_defaults(f=cmd_dashboard)
