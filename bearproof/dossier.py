@@ -417,6 +417,14 @@ def build_one(tk: str, px: pd.DataFrame, spy: pd.Series, cfg: dict, gate: dict, 
     return d
 
 
+def relabel(d: dict, bench: str = "Nifty 50") -> dict:
+    """India: the math already uses the Nifty; make every label say so."""
+    import json as _j
+    txt = _j.dumps(d, default=str).replace("the S&P 500", "the " + bench).replace("S&P 500", bench).replace("the S&P", "the Nifty") \
+        .replace("vs S&P", "vs Nifty").replace("S&P", "Nifty")
+    return _j.loads(txt)
+
+
 def run(tickers: list[str] | None = None, all_candidates: bool = False) -> dict:
     cfg = load_config()
     gate = (read_json(DATA / "candidates_latest.json", {}) or {}).get("gate", {})

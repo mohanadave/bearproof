@@ -85,14 +85,30 @@ GATE_MODES = {
 }
 
 
+def risk_from_level(level: float) -> dict:
+    """Risk tolerance slider 1 (very careful) .. 10 (very bold). The 10% hard breaker never moves."""
+    x = (max(1.0, min(10.0, float(level))) - 1) / 9
+    lerp = lambda a, b: round(a + (b - a) * x, 2)
+    return dict(risk_per_trade_pct=lerp(0.25, 1.5), max_total_open_risk_pct=lerp(2.0, 8.0),
+                max_stop_distance_pct=lerp(5.0, 12.0), max_positions=int(round(lerp(4, 12))),
+                max_risk_factor=lerp(4.5, 8.5), max_per_sector=2 if x < 0.7 else 3)
+
+
+LEVEL_OF_PROFILE = {"conservative": 3, "balanced": 5.5, "aggressive": 8.5}
+
+
 def load_config() -> dict:
     user = {}
     if CONFIG_FILE.exists():
         user = json.loads(CONFIG_FILE.read_text())
     cfg = _merge(DEFAULTS, user)
-    prof = PROFILES.get(cfg.get("profile", "balanced"), PROFILES["balanced"])
-    cfg["risk"] = dict(cfg["risk"], **prof["risk"])
-    cfg["growth_track"] = dict(cfg["growth_track"], **prof["growth_track"])
+    if cfg.get("risk_level") is not None:
+        cfg["risk"] = dict(cfg["risk"], **risk_from_level(cfg["risk_level"]))
+        cfg["growth_track"] = dict(cfg["growth_track"], max_positions=1 if cfg["risk_level"] < 4 else 3 if cfg["risk_level"] < 8 else 4)
+    else:
+        prof = PROFILES.get(cfg.get("profile", "balanced"), PROFILES["balanced"])
+        cfg["risk"] = dict(cfg["risk"], **prof["risk"])
+        cfg["growth_track"] = dict(cfg["growth_track"], **prof["growth_track"])
     cfg.setdefault("profile", "balanced")
     cfg.setdefault("gate_mode", "auto")
     return cfg

@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from .config import DATA, PT, load_config, stamp, write_json
+from .config import DATA, PT, load_config, read_json, stamp, write_json
 from .data import about, short_name, download, frame, load_universe
 from .indicators import atr
 
@@ -73,7 +73,7 @@ def deep(tk: str) -> dict:
         avg_yield_5y=info.get("fiveYearAvgDividendYield"),
         ex_div_date=datetime.fromtimestamp(ex, PT).date().isoformat() if isinstance(ex, (int, float)) else None,
         rev_growth=round(info["revenueGrowth"] * 100, 1) if info.get("revenueGrowth") is not None else None,
-        fwd_pe=info.get("forwardPE"), analyst_target=info.get("targetMeanPrice"),
+        fwd_pe=info.get("forwardPE"), analyst_target=info.get("targetMeanPrice"), sector=info.get("sector"),
         name=short_name(info.get("longName") or info.get("shortName")), about=about(info.get("longBusinessSummary")),
     )
 
@@ -129,13 +129,21 @@ def score(r: dict) -> tuple[float, list[str], list[str]]:
     return round(float(np.clip(total, 0, 100)), 1), pros, cons
 
 
-def run() -> dict:
+def run(market: str = "us") -> dict:
     CFG = load_config()
     RISK = CFG["risk"]
     MIN_YIELD, DEEP_N, TOP_N = (CFG["dividends"][k] for k in ("min_yield_pct", "deep_check", "top"))
-    uni = load_universe(CFG.get("extra_tickers"))
-    tickers = uni.ticker.tolist()
-    meta = uni.set_index("ticker").to_dict("index")
+    if market == "india":
+        from .markets import NIFTY50, NIFTY_NEXT50
+        tickers = [f"{s}.NS" for s in NIFTY50 + NIFTY_NEXT50]
+        meta = {t: dict(name=t.replace(".NS", ""), sector="Other") for t in tickers}
+        MIN_YIELD = 1.8   # Indian yields run lower; 1.8%+ is genuinely high there
+        cap_inr = (read_json(DATA / "india.json", {}) or {}).get("capital_inr")
+        CFG = dict(CFG, capital_usd=cap_inr or CFG["capital_usd"] * 92)
+    else:
+        uni = load_universe(CFG.get("extra_tickers"))
+        tickers = uni.ticker.tolist()
+        meta = uni.set_index("ticker").to_dict("index")
     print(f"[div] downloading 11y price+dividend history for {len(tickers)}…", file=sys.stderr)
     px = download(tickers, period="11y", actions=True, adjust=False, max_age_min=720)
     base = []
@@ -167,7 +175,10 @@ def run() -> dict:
 
     cap = CFG["capital_usd"]
     for r in pool:
-        r.update({k: v for k, v in deep(r["ticker"]).items() if k != "name" or v})
+        info = deep(r["ticker"])
+        r.update({k: v for k, v in info.items() if k != "name" or v})
+        if market == "india" and info.get("sector"):
+            r["sector"] = info["sector"]
         r["score"], r["pros"], r["cons"] = score(r)
         # long-hold risk plan: same capital rules, wider ATR multiple, hard 8% cap
         stop_dist = min(max(2.5 * r["atr"], r["price"] * 0.05), r["price"] * RISK["max_stop_distance_pct"] / 100)
@@ -190,9 +201,9 @@ def run() -> dict:
         ranked.append(r)
         if len(ranked) >= TOP_N:
             break
-    out = dict(generated_at=stamp(), universe=len(tickers),
+    out = dict(generated_at=stamp(), market=market, currency="₹" if market == "india" else "$", universe=len(tickers),
                payers_over_min=len(base), min_yield=MIN_YIELD, ranked=ranked)
-    write_json(OUT, out)
+    write_json(OUT if market == "us" else DATA / "dividends_india.json", out)
     return out
 
 

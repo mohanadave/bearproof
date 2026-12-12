@@ -190,6 +190,9 @@ def analyze(t: str, force: bool = False) -> dict:
     from . import advice
     d.pop("advice", None); d.pop("reco", None)
     advice.enrich(d, gate)
+    if india:
+        from .dossier import relabel
+        d = relabel(d)
     debate = read_json(ADHOC / f"debate_{t}.json")
     if debate:
         d["debate"] = debate
@@ -300,6 +303,8 @@ class H(BaseHTTPRequestHandler):
             elif u.path == "/api/settings":
                 cfg = load_config()
                 self._json(dict(profile=cfg["profile"], gate_mode=cfg["gate_mode"], capital=cfg["capital_usd"],
+                                risk_level=cfg.get("risk_level") or C.LEVEL_OF_PROFILE.get(cfg["profile"], 5.5),
+                                levels={str(i): C.risk_from_level(i) for i in range(1, 11)},
                                 profiles={k: dict(label=v["label"], note=v["note"]) for k, v in C.PROFILES.items()},
                                 gate_modes=C.GATE_MODES, risk=cfg["risk"], recalc=read_json(DATA / "recalc.json", {})))
             elif u.path == "/api/ping":
@@ -320,6 +325,11 @@ class H(BaseHTTPRequestHandler):
             user = read_json(C.CONFIG_FILE, {}) or {}
             if q.get("profile") in C.PROFILES:
                 user["profile"] = q["profile"]
+            if q.get("risk_level"):
+                try:
+                    user["risk_level"] = max(1.0, min(10.0, float(q["risk_level"])))
+                except ValueError:
+                    pass
             if q.get("gate_mode") in C.GATE_MODES:
                 user["gate_mode"] = q["gate_mode"]
             if q.get("capital"):

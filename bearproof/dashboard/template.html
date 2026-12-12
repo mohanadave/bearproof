@@ -436,18 +436,44 @@ ol.steps li{border:0;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .layers button.layer,.wtile,details.div,.picker button{border-radius:var(--r)}
 .meter{height:6px}.meter b{background:var(--accent)}
 .abar b{background:var(--accent)}
+
+/* ===== v3 ===== */
+.mascot{display:inline-grid;place-items:center}
+.brand2{gap:8px}
+.pillbtn{cursor:pointer;border:0;font:inherit;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 11px}
+.pillbtn .info{opacity:.55;font-size:12px}
+#gatePill{position:relative}
+.gatepop{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:360px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.14);font-size:13.5px}
+.spage{max-width:760px;margin:6vh auto 0;display:flex;flex-direction:column;align-items:center}
+.smascot{filter:drop-shadow(0 6px 14px rgba(15,118,110,.25))}
+.bigsearch{display:flex;gap:10px;width:100%;margin-top:26px}
+.bigsearch input{flex:1;font:inherit;font-size:18px;padding:16px 20px;border-radius:16px;border:1px solid var(--line2);background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(15,23,32,.06)}
+.bigsearch input:focus{outline:3px solid color-mix(in srgb,var(--accent) 20%,transparent);border-color:var(--accent)}
+.bigsearch .btn{font-size:16px;padding:0 24px;border-radius:16px}
+.exchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.exchips button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:99px;background:var(--surface);color:var(--ink2)}
+.exchips button:hover{background:var(--accent-soft);color:var(--accent)}
+.bigres{width:100%;margin-top:22px}
+.slwrap{padding:6px 2px}
+.slwrap input[type=range]{width:100%;accent-color:var(--accent);height:6px}
+.slticks{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+.slprev{background:var(--surface);border-radius:12px;padding:12px 14px;margin-top:10px}
+.kv2{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:13px}.kv2 span{color:var(--ink2)}
+.ltrow{grid-template-columns:1fr auto 80px 80px}
 </style>
 </head>
 <body>
 <div class="tip" id="tip"></div>
 <aside class="side" id="side">
-  <div class="brand2"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></i><span>Bearproof</span></div>
+  <div class="brand2"><span class="mascot" id="mascot"></span><span>Bearproof</span></div>
   <nav class="navgroups">
     <p class="ng">Everyday</p>
     <button data-tab="today"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Today</button>
-    <button data-tab="deep"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Research</button>
+    <button data-tab="search"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Research</button>
+    <button data-tab="deep" class="pro" style="display:none"></button>
     <button data-tab="portfolio"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/></svg></span>My portfolio</button>
     <button data-tab="long"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>Long-term</button>
+    <button data-tab="lab"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>Strategy lab</button>
     <p class="ng">Markets</p>
     <button data-tab="ai"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>AI &amp; Tech</button>
     <button data-tab="etfs"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>ETFs</button>
@@ -475,6 +501,8 @@ ol.steps li{border:0;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 
 <main class="wrap">
   <section class="tab" id="tab-today"></section>
+  <section class="tab" id="tab-search"></section>
+  <section class="tab" id="tab-lab"></section>
   <section class="tab" id="tab-deep"></section>
   <section class="tab" id="tab-long"></section>
   <section class="tab" id="tab-portfolio"></section>
@@ -555,17 +583,142 @@ function spark(vals, {label = v => fmt(v), when = i => `${vals.length - 1 - i}d 
 const G = (BP.candidates || {}).gate || {};
 const gateTone = {RISK_ON: "good", NEUTRAL: "warn", CAUTION: "warn", RISK_OFF: "serious", CRASH: "bad", UNKNOWN: "bad"}[G.state] || "warn";
 const gateWord = {RISK_ON: "Healthy market", NEUTRAL: "Mixed market", CAUTION: "Shaky market", RISK_OFF: "Defensive mode", CRASH: "Crash mode", UNKNOWN: "Data missing"}[G.state] || "Not screened yet";
-$("#gatePill").innerHTML = `<span class="pill gate-${gateTone}" title="${esc((G.reasons || []).join(' · '))}"><span class="sw"></span>${gateWord}</span>`;
+$("#gatePill").innerHTML = `<button class="pill gate-${gateTone} pillbtn" onclick="gateExplain()" aria-haspopup="dialog"><span class="sw"></span>Market: ${gateWord} <span class="info">ⓘ</span></button><div id="gatepop" class="gatepop" hidden></div>`;
 
 /* ---------- tabs ---------- */
 const tabs = [...document.querySelectorAll(".navgroups button[data-tab]")];
 function openTab(name) {
   tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   if (name === "portfolio") renderPortfolio();
+  if (name === "search") renderSearchPage();
+  if (name === "lab") renderLab();
+  document.querySelectorAll('.navgroups button[data-tab="search"]').forEach(b => b.setAttribute("aria-selected", name === "search" || name === "deep"));
   document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + name));
   try { history.replaceState(null, "", "#" + name); } catch (e) {}
 }
 tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+/* ---------- v3: mascot, search page, gate explainer, strategy lab, settings slider ---------- */
+const BEAR = (size = 28, mood = "calm") => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
+  <circle cx="15" cy="16" r="9" fill="#0f766e"/><circle cx="49" cy="16" r="9" fill="#0f766e"/>
+  <circle cx="15" cy="16" r="4.5" fill="#5eead4"/><circle cx="49" cy="16" r="4.5" fill="#5eead4"/>
+  <circle cx="32" cy="35" r="24" fill="#14b8a6"/>
+  <ellipse cx="32" cy="44" rx="12" ry="9.5" fill="#ccfbf1"/>
+  <circle cx="23" cy="31" r="3.2" fill="#0f172a"/><circle cx="41" cy="31" r="3.2" fill="#0f172a"/>
+  <circle cx="24" cy="30" r="1" fill="#fff"/><circle cx="42" cy="30" r="1" fill="#fff"/>
+  <ellipse cx="32" cy="40.5" rx="4.2" ry="3" fill="#0f172a"/>
+  <path d="${mood === "worried" ? "M27 49.5 Q32 46.5 37 49.5" : "M27 47 Q32 51.5 37 47"}" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="17" cy="40" r="3" fill="#f9a8d4" opacity=".55"/><circle cx="47" cy="40" r="3" fill="#f9a8d4" opacity=".55"/>
+</svg>`;
+
+/* dedicated research page with a big search bar */
+function renderSearchPage() {
+  const el = $("#tab-search");
+  const ex = ["NVIDIA", "Apple", "gold etf", "indian banks", "high dividend", "ai chips", "Reliance", "low risk bonds"];
+  el.innerHTML = `<div class="spage">
+    <div class="smascot">${BEAR(72)}</div>
+    <h1 class="display" style="text-align:center;margin:10px 0 6px">What should we research?</h1>
+    <p class="lede" style="text-align:center;margin:0 auto">Any stock or ETF in the US or India. You'll get a clear verdict, the short- and long-term case, and a plan.</p>
+    <form class="bigsearch" onsubmit="bigGo(event)">
+      <input id="bigq" autocomplete="off" placeholder="Try “NVIDIA”, “gold etf” or “indian banks”" aria-label="Search any stock or ETF">
+      <button class="btn" type="submit">Research →</button>
+    </form>
+    <div class="exchips">${ex.map(x => `<button onclick="$('#bigq').value='${x}';bigGo()">${x}</button>`).join("")}</div>
+    <div id="bigres" class="bigres"></div>
+  </div>`;
+  setTimeout(() => { const i = $("#bigq"); if (i) i.focus(); }, 50);
+}
+async function bigGo(e) {
+  if (e) e.preventDefault();
+  const q = $("#bigq").value.trim(); if (!q) return;
+  if (!LIVE) { $("#bigres").innerHTML = `<p class="small muted">Open http://localhost:8765 to search.</p>`; return; }
+  $("#bigres").innerHTML = `<div class="qmsg" style="text-align:center">Searching…</div>`;
+  const r = await (await fetch("/api/search?q=" + encodeURIComponent(q))).json();
+  if (r.results.length === 1 || (r.results[0] && r.results[0].ticker.toLowerCase() === q.toLowerCase())) return analyzeTicker(r.results[0].ticker);
+  $("#bigres").innerHTML = (r.understood ? `<p class="small muted" style="text-align:center">Understood: ${esc(r.understood)}</p>` : "") +
+    `<div class="card" style="padding:6px">${r.results.map(x => `<button class="qrow" onclick="analyzeTicker('${esc(x.ticker)}')"><span class="tag">${esc(x.ticker.replace(".NS", ""))}</span>
+      <span class="qn"><b>${esc(x.name)}</b><span>${esc([x.kind === "etf" ? "ETF" : "", x.market !== "US" ? x.market : "", x.group].filter(Boolean).join(" · "))}</span></span><span class="qgo">Analyze →</span></button>`).join("") || `<p class="small muted" style="padding:10px">No matches.</p>`}</div>`;
+}
+
+/* market gate explainer */
+function gateExplain() {
+  const g = G, box = document.getElementById("gatepop");
+  if (!box.hidden) { box.hidden = true; return; }
+  const what = {RISK_ON: "Normal sizes. Up to 4 new buys.", NEUTRAL: "3/4 size. Up to 3 new buys.", CAUTION: "Half size. Up to 2 new buys.",
+                RISK_OFF: "Half size. At most 2 new buys, and only steady, low-risk names.", CRASH: "No new buys. Manage exits only.", UNKNOWN: "Data missing: no new buys until it's back."}[g.state] || "";
+  box.innerHTML = `<b>${esc(gateWord)}</b> is the desk's market safety switch.
+    <p class="small" style="margin:6px 0">Right now: ${(g.reasons || []).map(esc).join("; ") || "–"}.</p>
+    <p class="small" style="margin:6px 0"><b>What it does:</b> ${what}</p>
+    <p class="small muted" style="margin:6px 0 0">It's automatic: it checks the S&P trend, the VIX fear index and how many stocks are rising. You can override it in Risk settings.</p>`;
+  box.hidden = false;
+}
+
+/* strategy lab */
+let labMarket = "us";
+function renderLab() {
+  const el = $("#tab-lab"), R = labMarket === "us" ? BP.research_us : BP.research_india;
+  const head = `<div class="pagehead"><p class="eyebrow">Strategy lab</p><h1 class="display sm">Every strategy, tested on the whole market.</h1>
+    <p class="lede sm">Each rule runs on every stock at once, 10 years, next-day fills, 10 bps costs a side. Tuned on 70%, judged once on the untouched 30%,
+    then shuffled 100 times to check it isn't luck. Most ideas fail; that's the point.</p>
+    <div class="filters" style="margin-top:12px">${["us", "india"].map(m => `<button class="${m === labMarket ? "on" : ""}" onclick="labMarket='${m}';renderLab()">${m === "us" ? "US · S&P 500" : "India · Nifty 100"}</button>`).join("")}</div></div>`;
+  if (!R) { el.innerHTML = head + `<div class="emptybox"><b>Not run yet</b><p class="small muted">Runs every Sunday night, or run <code>bearproof research --market ${labMarket}</code>.</p></div>`; return; }
+  const acc = R.results.filter(r => (r.final || r.verdict) === "ACCEPTED");
+  const regWord = {calm: "Calm", ranging: "Ranging", nervous: "Nervous", free_fall: "Free fall"};
+  el.innerHTML = head + `
+  <div class="kpis">
+    <div class="card kpi2"><span class="k">Market regime now</span><b>${esc(regWord[R.regime_now] || R.regime_now)}</b><span class="k">confirmed after 3 days in a row</span></div>
+    <div class="card kpi2"><span class="k">Rules that passed every gate</span><b>${acc.length} / ${R.results.length}</b><span class="k">${R.trials_total} trials logged so far</span></div>
+    <div class="card kpi2"><span class="k">Benchmark: own every stock equally</span><b>${sgn(R.benchmark.cagr, 1)}/yr</b><span class="k">Sharpe ${R.benchmark.sharpe} · worst drop ${R.benchmark.max_dd}%</span></div>
+  </div>
+  <div class="card tips"><p class="eyebrow">Playbook · one proven rule per regime</p>
+    ${["calm", "ranging", "nervous", "free_fall"].map(g => { const p = R.playbook[g]; return `<div class="li2"><b>${regWord[g]}${g === R.regime_now ? " · now" : ""}</b><span class="small">${p && p.rule ? esc(p.desc) : g === "free_fall" ? "Open nothing new; manage exits only." : `<span class="muted">No rule proved itself here. Default: hold quality long-term names, smaller size.</span>`}</span></div>`; }).join("")}
+  </div>
+  <div class="card tablewrap" style="margin-top:16px"><table>
+    <thead><tr><th>Rule</th><th class="num-r">Trades</th><th class="num-r">t (70%)</th><th class="num-r">t (untouched 30%)</th><th class="num-r">Excess/yr (30%)</th><th class="num-r pro">Shuffle p</th><th class="num-r pro">Luck-adj.</th><th>Verdict</th></tr></thead>
+    <tbody>${R.results.map(r => { const v = r.final || r.verdict; return `<tr title="${esc(r.reasons.join(' · '))}">
+      <td><b>${esc(r.rule)}</b></td><td class="num-r">${r.trades.toLocaleString()}</td>
+      <td class="num-r ${cls(r.train.t_excess)}">${r.train.t_excess}</td><td class="num-r ${cls(r.test.t_excess)}">${r.test.t_excess}</td>
+      <td class="num-r ${cls(r.test.excess_ann)}">${sgn(r.test.excess_ann, 1)}</td>
+      <td class="num-r pro">${r.permutation ? r.permutation.p_value : "–"}</td><td class="num-r pro">${r.deflated_sharpe != null ? Math.round(r.deflated_sharpe * 100) + "%" : "–"}</td>
+      <td><span class="ev-tag ${v === "ACCEPTED" ? "good" : "bad"}">${v === "ACCEPTED" ? "Accepted" : "Rejected"}</span><span class="small muted">${esc((r.reasons[0] || "").slice(0, 46))}</span></td></tr>`; }).join("")}</tbody></table></div>
+  <p class="small muted">${esc(R.universe)} · ${R.stocks} stocks · ${esc(R.period)} · split ${esc(R.split)}. Verifier: no look-ahead, independent re-run matches, costs applied, reproducible.
+    ${esc(R.bias_note)} Hover a row for every reason.</p>`;
+}
+
+/* settings v3: slider */
+async function openSettings() {
+  if (!LIVE) { alert("Open http://localhost:8765 to change settings."); return; }
+  const S = await (await fetch("/api/settings")).json();
+  const m = document.getElementById("modal");
+  const lvl = Math.round(S.risk_level * 2) / 2;
+  m.innerHTML = `<div class="mback" onclick="closeSettings()"></div><div class="mbox" role="dialog" aria-label="Risk settings">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:18px">Risk settings</h3><button class="iconbtn" onclick="closeSettings()">Close</button></div>
+    <p class="eyebrow" style="margin-top:18px">How much risk are you comfortable with?</p>
+    <div class="slwrap"><input type="range" id="rl" min="1" max="10" step="0.5" value="${lvl}" oninput="slPreview()">
+      <div class="slticks"><span>Very careful</span><span>Balanced</span><span>Bold</span></div></div>
+    <div class="slprev" id="slprev"></div>
+    <p class="eyebrow" style="margin-top:18px">Market safety switch</p>
+    <div class="seg">${Object.entries(S.gate_modes).map(([k, v]) => `<label class="segopt"><input type="radio" name="gate_mode" value="${k}" ${S.gate_mode === k ? "checked" : ""}><span><b>${{auto: "Automatic", defensive: "Always defensive", bold: "Bolder"}[k]}</b><small>${esc(v)}</small></span></label>`).join("")}</div>
+    <p class="eyebrow" style="margin-top:18px">Capital (USD)</p>
+    <input id="capin" class="tinput" type="number" min="100" step="100" value="${S.capital}">
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:16px"><span class="small muted" id="recalcst"></span><button class="btn" onclick="saveSettings()">Save & recalculate</button></div></div>`;
+  m.hidden = false;
+  window._levels = S.levels; slPreview();
+}
+function slPreview() {
+  const v = +$("#rl").value, L = window._levels[String(Math.round(v))] || {}, cap = +($("#capin") || {value: 10000}).value || 10000;
+  $("#slprev").innerHTML = `<div class="kv2"><span>Risk per trade</span><b>${L.risk_per_trade_pct}% · max loss $${fmt(cap * L.risk_per_trade_pct / 100, 0)}</b>
+    <span>Max at risk at once</span><b>${L.max_total_open_risk_pct}%</b><span>Stops up to</span><b>${L.max_stop_distance_pct}% away</b>
+    <span>Positions</span><b>up to ${L.max_positions}</b><span>Hard stop (never changes)</span><b>10% loss → no new trades</b></div>`;
+}
+async function saveSettings() {
+  const m = document.getElementById("modal");
+  const qs = new URLSearchParams({risk_level: m.querySelector("#rl").value, gate_mode: m.querySelector("input[name=gate_mode]:checked").value, capital: m.querySelector("#capin").value});
+  await fetch("/api/settings?" + qs, {method: "POST"});
+  await fetch("/api/recalc", {method: "POST"});
+  $("#recalcst").textContent = "Saved. Recalculating plans (3–5 min); the page refreshes when done.";
+  const poll = setInterval(async () => { const s = await (await fetch("/api/settings")).json(); if (s.recalc && s.recalc.state === "done") { clearInterval(poll); location.reload(); } }, 15000);
+}
 
 /* ---------- two horizons + proven factors + settings ---------- */
 const WORDNICE = {BUY: "Buy", WAIT: "Wait", IGNORE: "Skip", HOLD: "Hold", TIGHTEN: "Tighten stop", KEEP: "Keep", REVIEW: "Review", EXIT: "Exit"};
@@ -598,7 +751,7 @@ function factorsCard(d) {
     <p class="small muted" style="margin:10px 0 0">Hover any factor for what the research found. Switch to Pro for the details.</p></div>`;
 }
 /* ---- risk settings ---- */
-async function openSettings() {
+async function openSettingsOld() {
   if (!LIVE) { alert("Open http://localhost:8765 to change settings."); return; }
   const S = await (await fetch("/api/settings")).json();
   const m = document.getElementById("modal");
@@ -617,7 +770,7 @@ async function openSettings() {
   m.hidden = false;
 }
 function closeSettings() { document.getElementById("modal").hidden = true; }
-async function saveSettings() {
+async function saveSettingsOld() {
   const m = document.getElementById("modal");
   const qs = new URLSearchParams({profile: m.querySelector("input[name=profile]:checked").value,
     gate_mode: m.querySelector("input[name=gate_mode]:checked").value, capital: m.querySelector("#capin").value});
@@ -647,7 +800,7 @@ function homeHero() {
     <p class="lede">${esc(b.one_line || "Here's what the desk found.")} ${buys ? `<b>${buys} buy${buys > 1 ? "s" : ""}</b> survived the bear case today.` : ""}</p>
     <p class="eyebrow" style="margin-top:26px">Quick actions</p>
     <div class="qa">
-      <button class="qacard" onclick="document.getElementById('q').focus()"><span class="qi">⌕</span><span><b>Research a stock</b><small>Any stock or ETF, full analysis in seconds</small></span><span class="qarrow">↗</span></button>
+      <button class="qacard" onclick="openTab('search')"><span class="qi">⌕</span><span><b>Research a stock</b><small>Any stock or ETF, full analysis in seconds</small></span><span class="qarrow">↗</span></button>
       <button class="qacard" onclick="openTab('portfolio')"><span class="qi">▤</span><span><b>Review my holdings</b><small>Hold, trim or sell, and how long</small></span><span class="qarrow">↗</span></button>
       <button class="qacard" onclick="openTab('long')"><span class="qi">↗</span><span><b>Long-term ideas</b><small>Best 1–2 year holds right now</small></span><span class="qarrow">↗</span></button>
     </div>
@@ -893,7 +1046,15 @@ function renderIndia() {
       <span class="mv small">${x.d1 >= 0 ? "▲" : "▼"} ${sgn(x.d1, 2)} today · ${sgn(x.m1, 1)} 1 mo</span>
       ${spark(x.spark, {label: v => fmt(v, v > 1000 ? 0 : 2)})}</div>`).join("")}</div>
     <p class="small muted" style="margin:8px 0 0">Plans sized for ₹${fmt(D.capital_inr, 0)} (= your US capital at ₹${D.usdinr}/$). Breadth: ${fmt(D.breadth50, 0)}% of Nifty 50 above their 50-day.</p>` : "";
-  renderScan("india", $("#tab-india"), D, BP.india_brief, {title: "India", sub: "Sensex, Nifty, Indian ETFs and Nifty 50 stocks.", cur: "₹", top});
+  const ind = ((BP.dossiers || {}).dossiers || []).filter(d => d.currency === "₹" && d.advice);
+  const verdicts = ind.length ? `<p class="eyebrow" style="margin-top:20px">Verdicts · every check, like the US desk</p>
+    <div class="card" style="padding:6px 16px">${ind.map(d => { const du = (d.advice.dual || {}); return `<button class="ltrow" onclick="openDeep('${esc(d.ticker)}')">
+      <span class="dmain"><span class="row" style="gap:8px"><span class="tag">${esc(d.ticker.replace(".NS", ""))}</span><b>${esc(d.name)}</b></span><span class="about">${esc(d.advice.line)}</span></span>
+      <span class="hword w-${d.advice.tone}">${esc(WORDNICE[d.advice.word] || d.advice.word)}</span>
+      <span class="dnum"><b>${esc(WORDNICE[(du.short || {}).word] || "–")}</b><span class="k">2–6 wks</span></span>
+      <span class="dnum"><b>${esc(WORDNICE[(du.long || {}).word] || "–")}</b><span class="k">6–24 mo</span></span></button>`; }).join("")}</div>
+    <p class="small muted">High-dividend Indian stocks are under Dividends → India.</p>` : "";
+  renderScan("india", $("#tab-india"), D, BP.india_brief, {title: "India", sub: "Sensex, Nifty, Indian ETFs and Nifty 100 stocks.", cur: "₹", top: top + verdicts});
 }
 
 /* ---------- LONG TERM ---------- */
@@ -1044,31 +1205,31 @@ function renderToday() {
 }
 
 /* ---------- DIVIDENDS ---------- */
-let divFilter = "High";
+let divFilter = "High", divMarket = "us";
 function renderDividends() {
-  const d = BP.dividends, el = $("#tab-dividends");
+  const d = divMarket === "us" ? BP.dividends : BP.dividends_india, el = $("#tab-dividends"), cur = (d || {}).currency || "$";
   if (!d || !d.ranked) { el.innerHTML = `<div class="empty">Dividend list not built yet (updates Sundays).</div>`; return; }
   const rows = d.ranked.filter(r => divFilter === "All" || r.confidence === divFilter);
   const top5 = d.ranked.slice(0, 5), income = top5.reduce((s, r) => s + r.yield, 0) / top5.length * 100;
   el.innerHTML = `
   <div class="summary">
     <div><p class="eyebrow">Dividend income</p><h2>Ranked by how safe the dividend is, not just how big.</h2></div>
-    <div class="stats"><div><span class="k">$10k in the top 5 pays</span><b>${money(income)}/yr</b><span class="k">before tax</span></div></div>
+    <div class="stats"><div><span class="k">${cur === "₹" ? "₹10 lakh" : "$10k"} in the top 5 pays</span><b>${cur}${fmt(income * (cur === "₹" ? 100 : 1), 0)}/yr</b><span class="k">before tax</span></div></div>
   </div>
-  <div class="filters">${["High", "Medium", "All"].map(f => `<button class="${f === divFilter ? "on" : ""}" data-f="${f}">${f === "All" ? "All" : f + " confidence"}</button>`).join("")}</div>
+  <div class="filters">${["us", "india"].map(m => `<button class="${m === divMarket ? "on" : ""}" onclick="divMarket='${m}';renderDividends()">${m === "us" ? "🇺🇸 US" : "🇮🇳 India"}</button>`).join("")}<span style="width:12px"></span>${["High", "Medium", "All"].map(f => `<button class="${f === divFilter ? "on" : ""}" data-f="${f}">${f === "All" ? "All" : f + " confidence"}</button>`).join("")}</div>
   <div class="divs">${rows.map(r => `
     <details class="card div">
       <summary>
         <span class="rank">${d.ranked.indexOf(r) + 1}</span>
-        <span class="dmain"><span class="row" style="gap:8px"><span class="tag">${esc(r.ticker)}</span><b>${esc(r.name || r.ticker)}</b></span>
+        <span class="dmain"><span class="row" style="gap:8px"><span class="tag">${esc(r.ticker.replace(".NS", ""))}</span><b>${esc(r.name || r.ticker)}</b></span>
           <span class="about">${esc(r.about || r.sector)}</span></span>
         <span class="dnum"><b>${fmt(r.yield, 1)}%</b><span class="k">yield</span></span>
-        <span class="dnum"><b>${money(r.income_per_1000)}</b><span class="k">per $1k/yr</span></span>
+        <span class="dnum"><b>${cur}${fmt(r.income_per_1000, 0)}</b><span class="k">per ${cur}1k/yr</span></span>
         <span class="conf ${r.confidence}">${r.confidence}</span>
       </summary>
       <ul class="why">${(r.pros || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("") || "<li>Covered by earnings</li>"}</ul>
       ${(r.cons || []).length ? `<p class="small"><b>Watch:</b> ${(r.cons || []).slice(0, 2).map(esc).join(" · ")}</p>` : ""}
-      <p class="small muted">Buy near ${fmt(r.price)} · stop ${fmt(r.stop)} · next ex-dividend ${esc(r.ex_div_date || "–")}</p>
+      <p class="small muted">Buy near ${cur}${fmt(r.price)} · stop ${cur}${fmt(r.stop)} · next ex-dividend ${esc(r.ex_div_date || "–")} · <a href="#" onclick="analyzeTicker('${esc(r.ticker)}');return false">full analysis →</a></p>
     </details>`).join("")}</div>`;
   el.querySelectorAll(".filters button").forEach(b => b.onclick = () => { divFilter = b.dataset.f; renderDividends(); });
 }
@@ -1398,7 +1559,7 @@ function renderScreener() {
   el.querySelectorAll("tr.exp").forEach(tr => tr.onclick = () => { const n = tr.nextElementSibling; n.hidden = !n.hidden; });
 }
 
-applyMode(); initSearch(); renderToday(); renderDeep(); renderLong(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
+$("#mascot").innerHTML = BEAR(30, ["CRASH","RISK_OFF","UNKNOWN"].includes(G.state) ? "worried" : "calm"); applyMode(); initSearch(); renderToday(); renderDeep(); renderLong(); renderAI(); renderETFs(); renderIndia(); renderDividends(); renderWorld(); renderRecord(); renderScreener();
 openTab((location.hash || "#today").slice(1).replace(/[^a-z]/g, "") || "today");
 $("#foot").innerHTML = `Updated ${esc((BP.built_at || "").slice(11, 16))} PT<br>
   <a href="http://localhost:8899" target="_blank" id="lnk-vibe"><span class="dot" id="st-vibe"></span> Vibe-Trading</a><br>

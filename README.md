@@ -74,6 +74,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 | `bearproof validate` | Checks the brief against the mandate; non-zero exit lists the problems |
 | `bearproof ledger record\|score` | Track record: target-first vs stop-first, best/worst excursion, by conviction |
 | `bearproof dashboard --open` | One clean page: Today · Dividends · World · Track record · Screener |
+| `bearproof research --market us,india` | Strategy lab: every rule on the whole market, 70/30 split, costs, t>3, shuffle test, trial log, then the verifier |
 | `bearproof serve` | Dashboard at http://localhost:8765 with natural-language search; analyze any stock/ETF on demand, optional full agent debate |
 | `bearproof run <skill>` | Headless Claude Code run (used by schedules) |
 
@@ -82,6 +83,11 @@ python3.11 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 Read **[docs/KNOWLEDGE.md](docs/KNOWLEDGE.md)**: the values, hard truths about trading edges, backtest
 hygiene, risk mechanics, strategy library, world-to-sector map and dividend-trap rules, with credit to
 the twelve projects they came from ([CREDITS.md](CREDITS.md)).
+
+## The AI team (`.claude/agents/`)
+
+scout · regime · quant · skeptic · risk · auditor · verifier: one job each, one line each can never cross, and no agent grades its own work.
+Skills: `/premarket-brief`, `/market-watch`, `/ai-radar`, `/india-desk`, `/world-macro`, `/dividend-income`, `/analyze-stock`, `/weekly-review`, `/research-night`.
 
 ## Development
 

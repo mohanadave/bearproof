@@ -51,6 +51,13 @@ NIFTY50 = ["RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "BHARTIARTL", "INFY", "SB
            "JIOFIN", "ETERNAL"]
 
 
+NIFTY_NEXT50 = ["ABB", "ADANIENSOL", "ADANIGREEN", "ADANIPOWER", "AMBUJACEM", "BAJAJHLDNG", "BANKBARODA", "BHEL", "BOSCHLTD",
+                "BPCL", "BRITANNIA", "CANBK", "CHOLAFIN", "DABUR", "DIVISLAB", "DLF", "DMART", "GAIL", "GODREJCP", "HAL", "HAVELLS",
+                "HINDZINC", "ICICIGI", "ICICIPRULI", "INDHOTEL", "INDIGO", "IOC", "IRFC", "JINDALSTEL", "JSWENERGY", "LICI", "LODHA",
+                "LTIM", "MOTHERSON", "NAUKRI", "PFC", "PIDILITIND", "PNB", "RECLTD", "SHREECEM", "SIEMENS", "SOLARINDS", "TATAPOWER",
+                "TORNTPHARM", "TVSMOTOR", "UNIONBANK", "UNITDSPL", "VBL", "VEDL", "ZYDUSLIFE"]
+
+
 # ------------------------------------------------------------------ helpers
 def _etf_info(tk: str) -> dict:
     try:
@@ -180,7 +187,7 @@ def run_india(deep: bool = True) -> dict:
     fx = frame(px_idx, "INR=X")
     usdinr = float(fx["Close"].iloc[-1]) if fx is not None and len(fx) else 85.0
     cap_inr = (cfg.get("india") or {}).get("capital_inr") or round(cfg["capital_usd"] * usdinr, -3)
-    stocks = [f"{s}.NS" for s in NIFTY50]
+    stocks = [f"{s}.NS" for s in NIFTY50 + NIFTY_NEXT50]
     # breadth + gate first (fail closed), then the full scan with that gate
     px_b = download(stocks + ["^NSEI", "^INDIAVIX"], period="2y", max_age_min=120)
     above = [float(frame(px_b, s)["Close"].iloc[-1] > frame(px_b, s)["Close"].rolling(50).mean().iloc[-1])
@@ -189,7 +196,7 @@ def run_india(deep: bool = True) -> dict:
     # India VIX runs ~25% higher than US VIX at similar stress; scale so the same thresholds apply
     gate = _gate_for(px_b, "^NSEI", "^INDIAVIX", breadth, vix_scale=0.8)
     gate["reasons"] = [r.replace("S&P", "Nifty").replace("VIX", "India VIX") for r in gate.get("reasons", [])]
-    rows_s, _, _ = scan({"Nifty 50 stocks": stocks}, bench="^NSEI", capital=cap_inr, kind="stock", gate=gate, deep=deep)
+    rows_s, _, _ = scan({"Nifty 100 stocks": stocks}, bench="^NSEI", capital=cap_inr, kind="stock", gate=gate, deep=deep)
     rows_e, _, _ = scan({"Indian ETFs": INDIA_ETFS}, bench="^NSEI", capital=cap_inr, kind="etf", gate=gate, deep=deep)
     # sector groups from company info, for the "where to go" view
     sectors: dict[str, list] = {}
@@ -220,6 +227,25 @@ def run_india(deep: bool = True) -> dict:
                indices=indices, groups=groups, ranked=rows_s, etfs=rows_e,
                hours_pt="Mon–Fri 7:45 PM – 2:00 AM PT (9:15 AM – 3:30 PM IST)")
     write_json(DATA / "india.json", out)
+    # full deep dives (strategies, edge test, proven factors, horizons, verdicts) for the best names
+    try:
+        from . import dossier
+        top = [r["ticker"] for r in rows_s[:12]] + [r["ticker"] for r in rows_e[:4]]
+        pxd = download(top + ["^NSEI"], period="10y")
+        bench = frame(pxd, "^NSEI")["Close"]
+        cfg_inr = dict(cfg, capital_usd=cap_inr)
+        ds = []
+        for tk in top:
+            try:
+                d = dossier.build_one(tk, pxd, bench, cfg_inr, gate, None, "India ETF" if tk in INDIA_ETFS else "India")
+                if d:
+                    d["currency"] = "₹"
+                    ds.append(dossier.relabel(d))
+            except Exception as e:
+                print(f"[india] dossier {tk} failed: {e}", file=sys.stderr)
+        write_json(DATA / "dossiers_india.json", dict(generated_at=stamp(), dossiers=ds))
+    except Exception as e:
+        print(f"[india] dossiers failed: {e}", file=sys.stderr)
     return out
 
 

@@ -145,3 +145,31 @@ AI-Trader market-intel)*
 - Tell the desk your real fills (`bearproof fill ICE 7 179.10`) so stops and targets are tracked.
 - Read the track record monthly. If high conviction doesn't beat low conviction after 30+ calls,
   the debate isn't adding value. Change the process, not the stops.
+
+
+## 9. The research lab: how strategies earn trust (`bearproof research`)
+
+Pipeline: DATA → RULE → BACKTEST → TRIAL LOG → VERIFIER → PLAYBOOK. Each stage can say no.
+
+| Gate | Rule |
+|---|---|
+| Whole market | Every rule runs on every stock at once (S&P 500 / Nifty 100), equal weight: thousands of trades, not a handful |
+| No peeking | Positions use yesterday's signal; the verifier truncates the data and re-checks |
+| Costs | 10 bps per side on every change in holdings |
+| Split | Tune on the first 70%; the last 30% is used once, for the final test |
+| The bar | t > 3 on the 70% (vs the equal-weight market), t > 1.5 on the untouched 30%, 100+ trades |
+| Shuffle test | 100 shuffled histories (same daily moves, patterns destroyed); p < 1% |
+| Luck | Deflated Sharpe ≥ 0.95 counting every trial ever logged in `trials.csv` (the bar rises with every idea tried) |
+| Verifier | Never edits. Checks no-peeking, an independent re-run, costs, reproducibility, and that reported numbers match |
+| Regimes | calm / ranging / nervous / free fall on the index, confirmed after 3 days; one accepted rule per regime; free fall opens nothing |
+
+**First results (Dec 2026):** all 10 classic timing rules were rejected on both the S&P 500 and the Nifty 100. None beat simply
+owning every stock equally after costs on unseen data. The code checks were clean, so these are real rejections. Part of it is
+cash drag: a rule that sits out part of the time loses to a rising market. Consequence for the desk: short-term swing calls
+need a proven per-stock edge (`edge.py`, triple-barrier), and the main edge is long-term ownership of high-quality, fairly
+priced businesses, chosen with research-proven factors. *Credit: the trial-log, verifier, regime-playbook and permutation-gate
+ideas come from public write-ups on AI research desks (Roan / @RohOnChain); López de Prado for triple-barrier labelling and
+deflated Sharpe.*
+
+Known limits, stated plainly: the universe is today's index members (survivorship bias flatters long-only rules); fundamentals
+are current snapshots, not point-in-time; free data (Yahoo) can have gaps.

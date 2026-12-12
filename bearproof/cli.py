@@ -73,7 +73,7 @@ def cmd_screen(a):
 
 def cmd_dividends(a):
     from . import dividends
-    out = dividends.run()
+    out = dividends.run(a.market)
     dividends.print_table(out)
     _rebuild()
 
@@ -95,6 +95,18 @@ def cmd_india(a):
     from . import markets
     out = markets.run_india(deep=not a.fast)
     markets.print_table(out, f"India (capital ₹{out['capital_inr']:,.0f}, USD/INR {out['usdinr']})")
+    from . import dividends
+    dividends.print_table(dividends.run("india"))
+    _rebuild()
+
+
+def cmd_research(a):
+    from . import research, verify
+    for m in a.market.split(","):
+        out = research.run(m)
+        research.print_table(out)
+        v = verify.run(m)
+        print("VERIFIER:", {x["rule"]: (x["verifier"], x["failed"]) for x in v.get("results", [])})
     _rebuild()
 
 
@@ -209,6 +221,7 @@ JOBS = {
     # India opens 7:45 PM PT (Sun-Thu evenings in PT = Mon-Fri in India)
     "india": (["india"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 18, "Minute": 30} for d in (0, 1, 2, 3, 4)]}),
     "ledger": (["ledger", "score"], {"StartCalendarInterval": [{"Weekday": d, "Hour": 13, "Minute": 30} for d in range(1, 6)]}),
+    "research": (["research", "--market", "us,india"], {"StartCalendarInterval": [{"Weekday": 0, "Hour": 22, "Minute": 0}]}),
     "weekly": (["run", "weekly-review"], {"StartCalendarInterval": [{"Weekday": 0, "Hour": 14, "Minute": 0}]}),
 }
 
@@ -279,7 +292,8 @@ def main(argv=None):
     s.add_argument("--tickers")
     s.add_argument("--fast", action="store_true", help="skip pattern memory + strategy lab")
     s.set_defaults(f=cmd_screen)
-    sub.add_parser("dividends", help="rank dividend payers by safety-adjusted confidence").set_defaults(f=cmd_dividends)
+    s = sub.add_parser("dividends", help="rank dividend payers by safety-adjusted confidence")
+    s.add_argument("--market", default="us", choices=["us", "india"]); s.set_defaults(f=cmd_dividends)
     s = sub.add_parser("ai", help="AI & Tech radar: chips, equipment, data centers, power, cloud, software")
     s.add_argument("--fast", action="store_true")
     s.set_defaults(f=cmd_ai)
@@ -287,6 +301,8 @@ def main(argv=None):
     s.add_argument("--fast", action="store_true"); s.set_defaults(f=cmd_etfs)
     s = sub.add_parser("india", help="India: Sensex/Nifty, Indian ETFs, Nifty 50 stocks (plans in ₹)")
     s.add_argument("--fast", action="store_true"); s.set_defaults(f=cmd_india)
+    s = sub.add_parser("research", help="test every strategy on the whole market (70/30, costs, t>3, trial log) + verifier")
+    s.add_argument("--market", default="us", help="us, india or us,india"); s.set_defaults(f=cmd_research)
     s = sub.add_parser("dossier", help="deep dive on every recommended stock (all strategies, quant, history, financials, news)")
     s.add_argument("--tickers")
     s.add_argument("--all", action="store_true", help="every screener finalist + top AI names (run before the debate)")
