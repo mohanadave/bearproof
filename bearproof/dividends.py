@@ -36,12 +36,14 @@ def annual_divs(div: pd.Series) -> pd.Series:
     return yearly[yearly.index < datetime.now().year]  # complete years only
 
 
-def history_stats(div: pd.Series) -> dict:
+def history_stats(div: pd.Series, cut_threshold: float = 0.05) -> dict:
+    """cut_threshold: a calendar-year drop bigger than this counts as a cut. US payers are steady (5%);
+    Indian companies pay irregular interim/final/special dividends, so only a >25% drop is a real cut there."""
     y = annual_divs(div)
     if len(y) < 3:
         return dict(years=len(y), cuts_10y=None, streak=0, cagr5=None)
     last10 = y.tail(11)
-    cuts = int(((last10.pct_change() < -0.05)).sum())  # >5% drop in a calendar year
+    cuts = int(((last10.pct_change() < -cut_threshold)).sum())  # >5% drop in a calendar year
     streak = 0
     for a, b in zip(y.values[::-1][1:], y.values[::-1][:-1]):
         if b >= a * 0.999:
@@ -160,7 +162,7 @@ def run(market: str = "us") -> dict:
         yld = ttm / last * 100 if last else 0
         if yld < MIN_YIELD:
             continue
-        h = history_stats(div)
+        h = history_stats(div, 0.25 if market == "india" else 0.05)
         base.append(dict(ticker=tk, name=meta[tk]["name"], sector=meta[tk]["sector"], price=round(last, 2),
                          yield_=round(yld, 2), div_ttm=round(ttm, 3), sma200=round(float(c.rolling(200).mean().iloc[-1]), 2),
                          r12m=round((last / float(c.iloc[-253]) - 1) * 100, 1),

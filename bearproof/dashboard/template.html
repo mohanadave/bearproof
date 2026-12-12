@@ -460,6 +460,7 @@ ol.steps li{border:0;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .slprev{background:var(--surface);border-radius:12px;padding:12px 14px;margin-top:10px}
 .kv2{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:13px}.kv2 span{color:var(--ink2)}
 .ltrow{grid-template-columns:1fr auto 80px 80px}
+.filters button[disabled]{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -1209,6 +1210,7 @@ let divFilter = "High", divMarket = "us";
 function renderDividends() {
   const d = divMarket === "us" ? BP.dividends : BP.dividends_india, el = $("#tab-dividends"), cur = (d || {}).currency || "$";
   if (!d || !d.ranked) { el.innerHTML = `<div class="empty">Dividend list not built yet (updates Sundays).</div>`; return; }
+  if (divFilter !== "All" && !d.ranked.some(r => r.confidence === divFilter)) divFilter = "All";   // never show an empty list
   const rows = d.ranked.filter(r => divFilter === "All" || r.confidence === divFilter);
   const top5 = d.ranked.slice(0, 5), income = top5.reduce((s, r) => s + r.yield, 0) / top5.length * 100;
   el.innerHTML = `
@@ -1216,7 +1218,7 @@ function renderDividends() {
     <div><p class="eyebrow">Dividend income</p><h2>Ranked by how safe the dividend is, not just how big.</h2></div>
     <div class="stats"><div><span class="k">${cur === "₹" ? "₹10 lakh" : "$10k"} in the top 5 pays</span><b>${cur}${fmt(income * (cur === "₹" ? 100 : 1), 0)}/yr</b><span class="k">before tax</span></div></div>
   </div>
-  <div class="filters">${["us", "india"].map(m => `<button class="${m === divMarket ? "on" : ""}" onclick="divMarket='${m}';renderDividends()">${m === "us" ? "🇺🇸 US" : "🇮🇳 India"}</button>`).join("")}<span style="width:12px"></span>${["High", "Medium", "All"].map(f => `<button class="${f === divFilter ? "on" : ""}" data-f="${f}">${f === "All" ? "All" : f + " confidence"}</button>`).join("")}</div>
+  <div class="filters">${["us", "india"].map(m => `<button class="${m === divMarket ? "on" : ""}" onclick="divMarket='${m}';divFilter='High';renderDividends()">${m === "us" ? "🇺🇸 US" : "🇮🇳 India"}</button>`).join("")}<span style="width:12px"></span>${["High", "Medium", "All"].map(f => { const n = f === "All" ? d.ranked.length : d.ranked.filter(r => r.confidence === f).length; return `<button class="${f === divFilter ? "on" : ""}" data-f="${f}" ${n ? "" : "disabled"}>${f === "All" ? "All" : f + " confidence"} · ${n}</button>`; }).join("")}</div>
   <div class="divs">${rows.map(r => `
     <details class="card div">
       <summary>
@@ -1231,7 +1233,7 @@ function renderDividends() {
       ${(r.cons || []).length ? `<p class="small"><b>Watch:</b> ${(r.cons || []).slice(0, 2).map(esc).join(" · ")}</p>` : ""}
       <p class="small muted">Buy near ${cur}${fmt(r.price)} · stop ${cur}${fmt(r.stop)} · next ex-dividend ${esc(r.ex_div_date || "–")} · <a href="#" onclick="analyzeTicker('${esc(r.ticker)}');return false">full analysis →</a></p>
     </details>`).join("")}</div>`;
-  el.querySelectorAll(".filters button").forEach(b => b.onclick = () => { divFilter = b.dataset.f; renderDividends(); });
+  el.querySelectorAll(".filters button[data-f]").forEach(b => b.onclick = () => { divFilter = b.dataset.f; renderDividends(); });
 }
 
 /* ---------- WORLD ---------- */
