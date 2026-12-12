@@ -146,6 +146,29 @@ def enrich(d: dict, gate: dict, brief_action: str | None = None) -> dict:
     d["reco"] = d.get("reco") or mechanical(d, gate)
     v = verdict(d, gate, owned, brief_action)
     d["advice"] = dict(v, owned=bool(owned), steps=strategy(d, v["word"], owned))
+    try:
+        du = d["advice"]["dual"] = dual(d, gate, owned)
+        if not owned:
+            sw, lw = du["short"]["word"], du["long"]["word"]
+            cur = d.get("currency", "$")
+            ltp = (d.get("longterm") or {}).get("plan") or {}
+            if sw == "BUY":
+                if d["advice"]["word"] != "BUY":   # proven swing edge outranks an older judgement call
+                    d["advice"].update(word="BUY", tone="good", hold=hold_period(d)[0],
+                                       line=f"Proven short-term edge: buy {cur}{d['plan']['entry_zone'][0]:,.2f}–{cur}{d['plan']['entry_zone'][1]:,.2f}.",
+                                       steps=strategy(d, "BUY"))
+            elif lw == "BUY":
+                d["advice"].update(word="BUY", tone="good", hold="12–24 mo",
+                                   line="Long-term buy: build the position slowly; not a short-term trade.",
+                                   steps=[dict(title="Build slowly", text=ltp.get("approach", "Buy in 3 parts over 4–8 weeks.")),
+                                          dict(title="Cap the loss", text=f"Exit on a weekly close below {cur}{ltp.get('stop', 0):,.2f} "
+                                               f"({ltp.get('stop_pct', 0)}%). Size {ltp.get('shares', 0)} shares so the worst case is ≈ {cur}{ltp.get('dollar_risk', 0):,.0f}."),
+                                          dict(title="Hold", text=f"12–24 months. 12-month target {cur}{ltp.get('target_12m', 0):,.2f} "
+                                               f"({ltp.get('target_12m_pct', 0):+.0f}%). Review after every earnings report.")])
+            elif d["advice"]["word"] == "BUY":
+                d["advice"].update(word="WAIT", tone="warn", line="Looks good, but the edge isn't statistically proven yet. Wait for confirmation.")
+    except Exception as e:
+        d["advice"]["dual_error"] = str(e)[:120]
     return d
 
 
@@ -217,3 +240,97 @@ def portfolio() -> dict:
                 open_risk_pct=round(risk_usd / cap * 100, 2), limit_pct=cfg["risk"]["max_total_open_risk_pct"],
                 cash_est=round(cap - cost, 2), positions=rows, sectors=dict(sorted(sectors.items(), key=lambda x: -x[1])),
                 var=var, tips=tips)
+
+
+# ------------------------------------------------------------------ two horizons
+def _m(d, label):
+    s = _mark(d, label).get("status")
+    return {"good": 1.0, "warn": 0.5, "bad": 0.0}.get(s)
+
+
+def _avg(parts):
+    num = sum(w * v for w, v in parts if v is not None)
+    den = sum(w for w, v in parts if v is not None)
+    return num / den if den else 0.5
+
+
+def dual(d: dict, gate: dict, owned: dict | None = None) -> dict:
+    """Separate decisions for a 2-6 week swing and a 6-month-to-2-year hold."""
+    from . import factors as fx
+    cur = d.get("currency", "$")
+    p, t, lt = d["plan"], d["tech"], d.get("longterm") or {}
+    hz = {h["months"]: h for h in lt.get("horizons") or []}
+    F = d.get("factors") or []
+    fs_short, fs_long = fx.summarize(F, "short"), fx.summarize(F, "long")
+    lb = d.get("lab") or {}
+    pat = d.get("pattern") or {}
+    news = {"+": 1.0, "0": 0.5, "−": 0.0}.get((d.get("news") or {}).get("tone"), 0.5)
+
+    # ---- short: 2-6 weeks
+    s = _avg([(1.5, _m(d, "Long-term trend")), (1.0, _m(d, "Beating the market")), (0.8, _m(d, "Short-term heat (RSI)")),
+              (1.2, lb.get("votes_long", 0) / max(lb.get("votes_total", 1), 1) if lb else None),
+              (0.8, (1.0 if pat.get("median_move_pct", 0) > 0 else 0.0) if pat.get("trustworthy") else None),
+              (1.5, fs_short["score"] / 100 if fs_short["total"] else None), (0.5, news),
+              (1.0, hz[3]["score"] / 100 if 3 in hz else None)])
+    blockers = []
+    if gate.get("max_new_buys", 1) == 0:
+        blockers.append(f"market gate {gate.get('state')}")
+    if _mark(d, "Next earnings").get("status") == "bad":
+        blockers.append("earnings within a week")
+    if p["shares"] == 0:
+        blockers.append("too pricey per share for your risk budget")
+    es = (d.get("edge") or {}).get("short") or {}
+    sw = "BUY" if s >= 0.65 and not blockers else "WAIT" if s >= 0.48 or blockers and s >= 0.65 else "IGNORE"
+    if sw == "BUY" and not es.get("proven"):
+        sw = "WAIT"
+        blockers.append(f"edge not proven: average trade {es.get('ev_lo', 0):+.1f}% to {es.get('ev_hi', 0):+.1f}% (must stay above 0)"
+                        if es else "no history to prove an edge")
+    short_pos = [f["label"] for f in F if f["horizon"] in ("short", "both") and f["status"] == "good"]
+    short_neg = [f["label"] for f in F if f["horizon"] in ("short", "both") and f["status"] == "bad"]
+    if _m(d, "Long-term trend") == 1: short_pos.insert(0, "Uptrend")
+    if _m(d, "Long-term trend") == 0: short_neg.insert(0, "Trend broken")
+    eta = p.get("est_hold", "")
+    if sw == "BUY":
+        sline = f"Swing buy {cur}{p['entry_zone'][0]:,.2f}–{p['entry_zone'][1]:,.2f} · target {cur}{p['target1']:,.2f} (+{p['target1_pct']}%) · stop {cur}{p['stop_loss']:,.2f}"
+    elif sw == "WAIT":
+        sline = ("Wait: " + ", ".join(blockers)) if blockers else "Setup not ready. Wait for strength (close above resistance) or a pullback that holds."
+    else:
+        sline = "Not a trade right now: " + (", ".join(short_neg[:3]).lower() or "weak momentum") + "."
+
+    # ---- long: 6 months - 2 years
+    l = _avg([(1.6, _avg([(1, hz[m]["score"] / 100) for m in (6, 9, 12, 24) if m in hz]) if hz else None),
+              (1.6, fs_long["score"] / 100 if fs_long["total"] else None),
+              (0.6, d["verdict"]["score"] / 100),
+              (0.6, max(0, min(1, ((lt.get("sentiment") or {}).get("target_upside_pct") or 0) / 30 + 0.4))
+               if (lt.get("sentiment") or {}).get("target_upside_pct") is not None else None)])
+    el = (d.get("edge") or {}).get("long") or {}
+    lw = "BUY" if l >= 0.63 and gate.get("state") != "CRASH" else "WAIT" if l >= 0.47 else "IGNORE"
+    if lw == "BUY" and fs_long["total"] >= 4 and fs_long["score"] < 55:   # research-backed factors must agree
+        lw = "WAIT"
+    long_note = ""
+    if lw == "BUY" and el and el.get("p_beat_hi", 100) < 50:   # history clearly says it lags: veto
+        lw = "WAIT"
+        long_note = f"Historically lags the S&P (only {el.get('p_beat_lo')}–{el.get('p_beat_hi')}% chance to beat it). "
+    long_pos = [f["label"] for f in F if f["horizon"] in ("long", "both") and f["status"] == "good"]
+    long_neg = [f["label"] for f in F if f["horizon"] in ("long", "both") and f["status"] == "bad"]
+    ltp = lt.get("plan") or {}
+    if lw == "BUY":
+        lline = (f"Build a position in 3 parts over 4–8 weeks · weekly stop {cur}{ltp.get('stop', 0):,.2f} · "
+                 f"12-mo target {cur}{ltp.get('target_12m', 0):,.2f} ({ltp.get('target_12m_pct', 0):+.0f}%)")
+    elif lw == "WAIT":
+        lline = long_note + "Decent case, but not proven strong enough. Revisit after the next earnings report."
+    else:
+        lline = "Not a long-term hold: " + (", ".join(long_neg[:3]).lower() or "weak fundamentals") + "."
+    if owned:
+        sw = {"BUY": "HOLD", "WAIT": "HOLD", "IGNORE": "TIGHTEN"}[sw]
+        lw = {"BUY": "KEEP", "WAIT": "REVIEW", "IGNORE": "EXIT"}[lw]
+        sline = {"HOLD": "Keep the swing stop in place.", "TIGHTEN": "Momentum faded: raise the stop to protect gains."}[sw]
+        lline = {"KEEP": "Long-term case intact: keep holding.", "REVIEW": "Mixed: reassess after next earnings.",
+                 "EXIT": "Long-term case weak: exit on strength."}[lw]
+    tone = lambda w: "good" if w in ("BUY", "HOLD", "KEEP") else "warn" if w in ("WAIT", "REVIEW", "TIGHTEN") else "bad"
+    return dict(
+        short=dict(word=sw, tone=tone(sw), score=round(s * 100), window="2–6 weeks", line=sline,
+                   eta=eta, pos=short_pos[:3], neg=short_neg[:3], blockers=blockers, edge=es),
+        long=dict(word=lw, tone=tone(lw), score=round(l * 100), window="6 months – 2 years", line=lline,
+                  pos=long_pos[:3], neg=long_neg[:3], edge=el),
+        factor_scores=dict(short=fs_short, long=fs_long))

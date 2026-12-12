@@ -214,6 +214,8 @@ def run(limit: int | None = None, tickers: list[str] | None = None, deep: bool =
     breadth50 = round(above50 / counted * 100, 1) if counted else None
     breadth200 = round(above200 / counted * 100, 1) if counted else None
     g = market_gate(px, breadth50, breadth200)
+    g = gate_mod.Gate(**{k: v for k, v in gate_mod.apply_mode(g.to_dict(), cfg.get("gate_mode")).items()
+                        if k in gate_mod.Gate.__dataclass_fields__})
 
     sectors = {}
     for name, etf in SECTOR_ETF.items():

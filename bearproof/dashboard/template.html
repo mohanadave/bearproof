@@ -340,34 +340,131 @@ ol.steps b{font-size:14px}ol.steps p{margin:3px 0 0;font-size:13px;color:var(--i
 :root[data-theme="dark"] .btn,.btn{color:#fff}
 .pill.gate-good,.pill.gate-warn,.pill.gate-serious,.pill.gate-bad{background:var(--card)}
 .card{box-shadow:none}
+
+/* ===== Bearproof identity v2: slate + teal ===== */
+:root{
+  --bg:#f6f7f9;--surface:#eef1f4;--card:#ffffff;--line:#e3e7ec;--line2:#cfd6de;
+  --ink:#0f1720;--ink2:#46515e;--ink3:#7a8592;
+  --accent:#0f766e;--accent-soft:#e3f3f1;--brand:#0f766e;
+  --good:#16a34a;--warn:#f5a524;--serious:#f07c46;--bad:#dc3d3d;
+  --good-ink:#15803d;--bad-ink:#c53030;--warn-ink:#a16207;
+  --pos:#2563eb;--neg:#ea6c2f;--r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1117;--surface:#121921;--card:#151d26;--line:#232e3a;--line2:#2f3b48;
+  --ink:#e8edf2;--ink2:#b2bdc9;--ink3:#7c8896;--accent:#2dd4bf;--accent-soft:#0f2e2c;--brand:#2dd4bf;
+  --good-ink:#4ade80;--bad-ink:#f87171;--warn-ink:#fbbf24;--pos:#60a5fa;--neg:#fb923c;}}
+:root[data-theme="dark"]{
+  --bg:#0c1117;--surface:#121921;--card:#151d26;--line:#232e3a;--line2:#2f3b48;
+  --ink:#e8edf2;--ink2:#b2bdc9;--ink3:#7c8896;--accent:#2dd4bf;--accent-soft:#0f2e2c;--brand:#2dd4bf;
+  --good-ink:#4ade80;--bad-ink:#f87171;--warn-ink:#fbbf24;--pos:#60a5fa;--neg:#fb923c;}
+html,body{font-feature-settings:"cv11","ss01";letter-spacing:-.003em}
+.side{background:var(--card)}
+.brand2 i{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.navgroups button{font-size:13.5px;padding:7px 10px;gap:11px}
+.navgroups button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+.ni{display:grid;place-items:center;opacity:.85}
+.display{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.02em}
+.card{border-radius:var(--r);border-color:var(--line);padding:18px 20px}
+.eyebrow{font-size:11px;letter-spacing:.08em;font-weight:600;color:var(--ink3)}
+.tag{background:var(--ink);color:var(--bg);border-radius:5px;font-size:11px;padding:2px 6px;letter-spacing:.03em}
+.pill{border:0;background:var(--surface)!important;font-weight:600;font-size:12.5px;padding:4px 10px}
+.chip{background:var(--surface);border:0}
+.btn{background:var(--accent);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;transition:filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;font-size:12.5px;text-align:center}
+.iconbtn:hover{border-color:var(--line2)}
+#q{border-radius:11px;background:var(--surface);border:1px solid transparent;padding:9px 14px}
+#q:focus{background:var(--card);border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.num{border:0;background:var(--surface);border-radius:11px}
+.num .v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* price ladder: thin, rounded, with a marker */
+.ladder{height:26px;margin:16px 2px 2px}
+.ladder .track{height:6px;top:12px;border-radius:99px;background:var(--surface)}
+.ladder .seg{height:6px;top:12px;border-radius:99px}
+.ladder .now{top:-1px;font-size:10px;color:var(--ink)}
+/* horizon pills: compact dots */
+.hp{border:0;font-size:10.5px;padding:3px 7px;border-radius:99px;font-weight:600}
+.hp-good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good-ink)}
+.hp-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn-ink)}
+.hp-bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad-ink)}
+/* verdict */
+.verdict2{border-radius:18px;padding:22px 24px}
+.vword{font-size:28px;letter-spacing:.02em}
+ol.steps li{border:0;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.sn{background:var(--accent)}
+/* two-horizon cards */
+.hcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:820px){.hcards{grid-template-columns:1fr}}
+.hcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.hch{display:flex;justify-content:space-between;align-items:flex-start}
+.hch .k{display:block;font-weight:700;font-size:15px}
+.hword{font-weight:800;font-size:15px;padding:5px 12px;border-radius:99px}
+.w-good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good-ink)}
+.w-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn-ink)}
+.w-bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad-ink)}
+.sbar{height:5px;border-radius:99px;background:var(--surface);overflow:hidden}
+.sbar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7dd3c0))}
+.hline{margin:0;font-size:14px;font-weight:500}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fc{font-size:11.5px;padding:3px 9px;border-radius:99px;font-weight:500}
+.fc.good{background:color-mix(in srgb,var(--good) 12%,transparent);color:var(--good-ink)}
+.fc.bad{background:color-mix(in srgb,var(--bad) 11%,transparent);color:var(--bad-ink)}
+.evid{font-size:12.5px;color:var(--ink2);line-height:1.55;border-top:1px solid var(--line);padding-top:10px}
+.ev-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px}
+.ev-tag.good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good-ink)}
+.ev-tag.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn-ink)}
+.ev-tag.bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad-ink)}
+/* factors */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:2px 24px}
+.frow{display:grid;grid-template-columns:10px 1fr auto 70px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:help}
+.fdot{width:8px;height:8px;border-radius:50%}.fdot.good{background:var(--good)}.fdot.warn{background:var(--warn)}.fdot.bad{background:var(--bad)}
+.fl{display:flex;flex-direction:column;min-width:0}.fl b{font-size:13.5px;font-weight:600}.fw{font-size:11.5px;color:var(--ink3)}
+.fv{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.fh{font-size:11px;color:var(--ink3);text-align:right}
+/* settings modal */
+#modal{position:fixed;inset:0;z-index:50}
+.mback{position:absolute;inset:0;background:rgba(10,15,20,.45);backdrop-filter:blur(2px)}
+.mbox{position:relative;max-width:560px;margin:8vh auto 0;background:var(--card);border-radius:18px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:84vh;overflow:auto}
+.seg{display:flex;flex-direction:column;gap:6px}
+.segopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.segopt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.segopt input{margin-top:3px;accent-color:var(--accent)}
+.segopt b{display:block;font-size:14px}.segopt small{color:var(--ink3);font-size:12px}
+.tinput{font:inherit;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);width:180px}
+.qacard{border-radius:16px}.qi{background:var(--accent-soft)}
+.layers button.layer,.wtile,details.div,.picker button{border-radius:var(--r)}
+.meter{height:6px}.meter b{background:var(--accent)}
+.abar b{background:var(--accent)}
 </style>
 </head>
 <body>
 <div class="tip" id="tip"></div>
 <aside class="side" id="side">
-  <div class="brand2"><i>B</i><span>Bearproof</span></div>
+  <div class="brand2"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></i><span>Bearproof</span></div>
   <nav class="navgroups">
     <p class="ng">Everyday</p>
-    <button data-tab="today"><span class="ni">⌂</span>Today</button>
-    <button data-tab="deep"><span class="ni">⌕</span>Research</button>
-    <button data-tab="portfolio"><span class="ni">▤</span>My portfolio</button>
-    <button data-tab="long"><span class="ni">↗</span>Long-term</button>
+    <button data-tab="today"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Today</button>
+    <button data-tab="deep"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Research</button>
+    <button data-tab="portfolio"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/></svg></span>My portfolio</button>
+    <button data-tab="long"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>Long-term</button>
     <p class="ng">Markets</p>
-    <button data-tab="ai"><span class="ni">◈</span>AI &amp; Tech</button>
-    <button data-tab="etfs"><span class="ni">▦</span>ETFs</button>
-    <button data-tab="india"><span class="ni">◉</span>India</button>
-    <button data-tab="dividends"><span class="ni">$</span>Dividends</button>
-    <button data-tab="world"><span class="ni">◍</span>World</button>
+    <button data-tab="ai"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>AI &amp; Tech</button>
+    <button data-tab="etfs"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>ETFs</button>
+    <button data-tab="india"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>India</button>
+    <button data-tab="dividends"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5C17 4.6 14.8 4 12 4S7 5 7 7.5 9.5 10.5 12 11s5 1.4 5 4-2.2 3.5-5 3.5S7 17.5 7 15.5"/></svg></span>Dividends</button>
+    <button data-tab="world"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 3.5c1 3 1 5-1 7s-2 4 0 6M16 4c-1 2 0 4 2 5s2 3 1 6"/></svg></span>World</button>
     <p class="ng pro">Pro</p>
-    <button data-tab="screener" class="pro"><span class="ni">≡</span>All candidates</button>
-    <button data-tab="record" class="pro"><span class="ni">✓</span>Track record</button>
+    <button data-tab="screener" class="pro"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>All candidates</button>
+    <button data-tab="record" class="pro"><span class="ni"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>Track record</button>
   </nav>
   <div class="sidefoot">
     <div class="modebtn" role="group" aria-label="Detail level"><button data-m="simple" onclick="setMode('simple')">Simple</button><button data-m="pro" onclick="setMode('pro')">Pro</button></div>
-    <button class="iconbtn" id="themeBtn" title="Light / dark">◐ Theme</button>
+    <div class="row" style="gap:6px"><button class="iconbtn" onclick="openSettings()" style="flex:1">Risk settings</button><button class="iconbtn" id="themeBtn" title="Light / dark">◐</button></div>
     <p class="small muted" id="foot" style="margin:8px 0 0"></p>
   </div>
 </aside>
+<div id="modal" hidden></div>
 <div class="mainwrap">
 <header class="top2">
   <div class="searchwrap"><input id="q" type="search" autocomplete="off" placeholder="Search stocks & ETFs: nvidia, gold etf, indian banks…" aria-label="Search">
@@ -469,6 +566,66 @@ function openTab(name) {
   try { history.replaceState(null, "", "#" + name); } catch (e) {}
 }
 tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+/* ---------- two horizons + proven factors + settings ---------- */
+const WORDNICE = {BUY: "Buy", WAIT: "Wait", IGNORE: "Skip", HOLD: "Hold", TIGHTEN: "Tighten stop", KEEP: "Keep", REVIEW: "Review", EXIT: "Exit"};
+function scoreBar(v) { return `<div class="sbar" title="${v}/100"><b style="width:${Math.max(4, Math.min(100, v))}%"></b></div>`; }
+function dualCards(d) {
+  const du = (d.advice || {}).dual; if (!du) return "";
+  const es = du.short.edge || {}, el = du.long.edge || {};
+  const chips = (pos, neg) => `<div class="fchips">${pos.map(x => `<span class="fc good">${esc(x)}</span>`).join("")}${neg.map(x => `<span class="fc bad">${esc(x)}</span>`).join("")}</div>`;
+  const shortEv = es.samples ? `<div class="evid"><span class="ev-tag ${es.proven ? "good" : "warn"}">${es.proven ? "Proven edge" : "Edge not proven"}</span>
+      Replayed this exact plan on <b>${es.independent}</b> independent past setups like today: average trade <b class="${cls(es.ev_pct)}">${sgn(es.ev_pct, 1)}</b>
+      <span class="muted">(95% range ${sgn(es.ev_lo, 1)} to ${sgn(es.ev_hi, 1)})</span>. Profit ${es.p_profit}% of the time · stop hit ${es.p_stop}% · target hit ${es.p_target}%.
+      <span class="pro"> Half-Kelly ≤ ${es.half_kelly_pct}% of capital · any-day average ${sgn(es.base_ev_pct, 1)}.</span></div>` : "";
+  const longEv = el.samples ? `<div class="evid"><span class="ev-tag ${el.p_beat_hi < 50 ? "bad" : el.proven ? "good" : "warn"}">${esc(el.verdict)}</span>
+      Beat the S&P 500 over 12 months in <b>${el.p_beat}%</b> of similar past setups <span class="muted">(95% range ${el.p_beat_lo}–${el.p_beat_hi}%, ${el.independent} independent years)</span>.
+      Long-term calls lean on factors proven across thousands of stocks.</div>` : "";
+  const card = (k, x, ev) => `<div class="hcard hcard-${x.tone}">
+      <div class="hch"><div><span class="k">${k}</span><span class="small muted">${esc(x.window)}</span></div>
+        <span class="hword w-${x.tone}">${esc(WORDNICE[x.word] || x.word)}</span></div>
+      ${scoreBar(x.score)}
+      <p class="hline">${esc(x.line)}</p>${chips(x.pos || [], x.neg || [])}${ev}</div>`;
+  return `<div class="hcards">${card("Short term", du.short, shortEv)}${card("Long term", du.long, longEv)}</div>`;
+}
+function factorsCard(d) {
+  const F = d.factors || []; if (!F.length) return "";
+  const grp = {short: "Short term", both: "Both", long: "Long term"};
+  return `<div class="card" style="margin-top:16px"><p class="eyebrow">Proven factors · from decades of market research</p>
+    <div class="fgrid">${F.map(f => `<div class="frow" title="${esc(f.why)}"><span class="fdot ${f.status}"></span>
+      <span class="fl"><b>${esc(f.label)}</b><span class="fw pro">${esc(f.why)}</span></span><span class="fv">${esc(f.value)}</span>
+      <span class="fh">${grp[f.horizon]}</span></div>`).join("")}</div>
+    <p class="small muted" style="margin:10px 0 0">Hover any factor for what the research found. Switch to Pro for the details.</p></div>`;
+}
+/* ---- risk settings ---- */
+async function openSettings() {
+  if (!LIVE) { alert("Open http://localhost:8765 to change settings."); return; }
+  const S = await (await fetch("/api/settings")).json();
+  const m = document.getElementById("modal");
+  m.innerHTML = `<div class="mback" onclick="closeSettings()"></div><div class="mbox" role="dialog" aria-label="Risk settings">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:18px">Risk settings</h3><button class="iconbtn" onclick="closeSettings()">Close</button></div>
+    <p class="eyebrow" style="margin-top:18px">Your risk profile</p>
+    <div class="seg">${Object.entries(S.profiles).map(([k, v]) => `<label class="segopt"><input type="radio" name="profile" value="${k}" ${S.profile === k ? "checked" : ""}><span><b>${esc(v.label)}</b><small>${esc(v.note)}</small></span></label>`).join("")}</div>
+    <p class="eyebrow" style="margin-top:18px">Market mode</p>
+    <div class="seg">${Object.entries(S.gate_modes).map(([k, v]) => `<label class="segopt"><input type="radio" name="gate_mode" value="${k}" ${S.gate_mode === k ? "checked" : ""}><span><b>${{auto: "Auto", defensive: "Always defensive", bold: "Bold"}[k]}</b><small>${esc(v)}</small></span></label>`).join("")}</div>
+    <p class="eyebrow" style="margin-top:18px">Capital</p>
+    <input id="capin" class="tinput" type="number" min="100" step="100" value="${S.capital}">
+    <p class="small muted">Now: ${S.risk.risk_per_trade_pct}% risk per trade · max ${S.risk.max_total_open_risk_pct}% at risk · stops ≤ ${S.risk.max_stop_distance_pct}% · hard stop at 10% loss.</p>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
+      <span class="small muted" id="recalcst">${S.recalc && S.recalc.state === "running" ? "Recalculating…" : ""}</span>
+      <button class="btn" onclick="saveSettings()">Save & recalculate</button></div></div>`;
+  m.hidden = false;
+}
+function closeSettings() { document.getElementById("modal").hidden = true; }
+async function saveSettings() {
+  const m = document.getElementById("modal");
+  const qs = new URLSearchParams({profile: m.querySelector("input[name=profile]:checked").value,
+    gate_mode: m.querySelector("input[name=gate_mode]:checked").value, capital: m.querySelector("#capin").value});
+  await fetch("/api/settings?" + qs, {method: "POST"});
+  await fetch("/api/recalc", {method: "POST"});
+  $("#recalcst").textContent = "Saved. Recalculating plans (3–5 min); the page refreshes when done.";
+  const poll = setInterval(async () => { const s = await (await fetch("/api/settings")).json(); if (s.recalc && s.recalc.state === "done") { clearInterval(poll); location.reload(); } }, 15000);
+}
 
 /* ---------- REVAMP: mode, home hero, verdict banner, portfolio ---------- */
 let MODE = "simple";
@@ -1127,6 +1284,7 @@ function renderDeep() {
   <div class="picker">${D.map(x => `<button class="${x.ticker === deepSel ? "on" : ""}" data-t="${x.ticker}"><span class="tag">${esc(x.ticker)}</span>
      <span class="pk"><b>${esc(x.name || x.ticker)}</b><span>${esc(x.source)} · ${x.verdict.word} ${x.verdict.score}</span></span></button>`).join("")}</div>
   <div style="margin-top:14px">${verdictBanner(d)}</div>
+  ${dualCards(d)}
   <div class="card" style="margin-top:14px">
     <div class="head" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
       <div style="min-width:0"><div class="row" style="gap:8px"><span class="tag">${esc(d.ticker)}</span><h2 style="margin:0">${esc(d.name)}</h2><span class="chip">${esc(d.source)}</span></div>
@@ -1138,6 +1296,7 @@ function renderDeep() {
       <div><span class="k">Price</span><b>${d.currency || "$"}${fmt(d.tech.price)}</b></div><div><span class="k">52-wk range</span><b class="small">${fmt(d.chart.lo52)}–${fmt(d.chart.hi52)}</b></div></div>
     ${priceChart(d)}
   </div>
+  ${factorsCard(d)}
   ${ltCard(d)}
   <p class="eyebrow" style="margin-top:22px">Scorecard · ${d.marks.length} markers</p>
   <div class="score">${groups.map(g => `<div class="card sg"><p class="eyebrow">${esc(g)}</p>${d.marks.filter(m => m.group === g).map(m => `

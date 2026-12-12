@@ -214,6 +214,21 @@ def start_debate(t: str) -> dict:
     return read_json(status)
 
 
+def start_recalc() -> dict:
+    """Re-run screen + AI + ETFs + deep dives with the new settings (background, ~3-5 min)."""
+    st = read_json(DATA / "recalc.json", {}) or {}
+    if st.get("state") == "running" and time.time() - st.get("started", 0) < 900:
+        return st
+    exe = str(Path(sys.executable).with_name("bearproof"))
+    cmd = f'"{exe}" screen && "{exe}" ai && "{exe}" etfs && "{exe}" dossier --all; echo done'
+    write_json(DATA / "recalc.json", dict(state="running", started=time.time()))
+    log = C.LOGS / "recalc.log"
+    subprocess.Popen(["/bin/zsh", "-c", cmd + f' && "{sys.executable}" -c "import json,time;'
+                      f'open(\'{DATA / "recalc.json"}\',\'w\').write(json.dumps(dict(state=\'done\',finished=time.time())))"'],
+                     stdout=log.open("w"), stderr=subprocess.STDOUT, start_new_session=True)
+    return read_json(DATA / "recalc.json")
+
+
 def edit_portfolio(q: dict) -> dict:
     """op=add&t=ICE&shares=7&price=179.1[&stop=172.26]  |  op=close&t=ICE&price=193.4"""
     pf = read_json(C.PORTFOLIO_FILE, {"positions": [], "watchlist": [], "closed": []}) or {}
@@ -282,6 +297,11 @@ class H(BaseHTTPRequestHandler):
             elif u.path == "/api/portfolio":
                 from . import advice
                 self._json(advice.portfolio())
+            elif u.path == "/api/settings":
+                cfg = load_config()
+                self._json(dict(profile=cfg["profile"], gate_mode=cfg["gate_mode"], capital=cfg["capital_usd"],
+                                profiles={k: dict(label=v["label"], note=v["note"]) for k, v in C.PROFILES.items()},
+                                gate_modes=C.GATE_MODES, risk=cfg["risk"], recalc=read_json(DATA / "recalc.json", {})))
             elif u.path == "/api/ping":
                 self._json({"ok": True})
             else:
@@ -296,6 +316,21 @@ class H(BaseHTTPRequestHandler):
             self._json(start_debate(q["t"]))
         elif u.path == "/api/portfolio":
             self._json(edit_portfolio(q))
+        elif u.path == "/api/settings":
+            user = read_json(C.CONFIG_FILE, {}) or {}
+            if q.get("profile") in C.PROFILES:
+                user["profile"] = q["profile"]
+            if q.get("gate_mode") in C.GATE_MODES:
+                user["gate_mode"] = q["gate_mode"]
+            if q.get("capital"):
+                try:
+                    user["capital_usd"] = max(100.0, float(q["capital"]))
+                except ValueError:
+                    pass
+            write_json(C.CONFIG_FILE, user)
+            self._json(dict(ok=True, **{k: user.get(k) for k in ("profile", "gate_mode", "capital_usd")}))
+        elif u.path == "/api/recalc":
+            self._json(start_recalc())
         else:
             self._send(404, b"not found", "text/plain")
 

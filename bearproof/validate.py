@@ -100,6 +100,10 @@ def validate(brief: dict | None = None, candidates: dict | None = None, portfoli
             v = dz["verdict"]
             if v["score"] < 55:
                 errs.append(f"{t}: deep-dive scorecard is {v['word']} ({v['score']}/100, {v['bad']} bad markers); needs ≥55 to BUY")
+            du = (dz.get("advice") or {}).get("dual") or {}
+            if du and "BUY" not in (du.get("short", {}).get("word"), du.get("long", {}).get("word")):
+                errs.append(f"{t}: neither the 2-6 week edge test nor the 6-24 month case says BUY "
+                            f"(short {du['short']['word']}, long {du['long']['word']}); make it WATCH")
             if any(m["label"] == "Next earnings" and m["status"] == "bad" for m in dz["marks"]):
                 errs.append(f"{t}: earnings within a week (dossier); no new BUY")
         c = plans.get(t)

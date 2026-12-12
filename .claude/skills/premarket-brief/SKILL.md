@@ -69,6 +69,15 @@ Score each point won/lost. Conviction 1-10 = how decisively the defense beat the
 - **WATCH**: conviction 5-6, or good setup but price outside entry zone. Give the trigger.
 - **REJECT**: everything else. Give a one-line reason.
 
+## Step 3b: Two horizons and proven math
+Each dossier has `advice.dual`: a **short-term (2-6 weeks)** call gated by a triple-barrier replay of the exact plan on
+similar past days (BUY only if the 95% lower bound of the average trade is above 0), and a **long-term (6-24 months)** call
+from research-proven factors (momentum, post-earnings drift, revisions, short interest, Piotroski, Altman Z, gross
+profitability, accruals, issuance, asset growth, value, low volatility) plus the 3-24-month history. A BUY needs at least
+one of the two to say BUY (the validator enforces this). Say which horizon the buy is for, and use that horizon's plan:
+the swing plan for short-term, the long-term plan (staged entry, weekly stop) for long-term. Short-term edges are rare;
+"no proven swing edge, long-term buy" is a normal and honest outcome.
+
 ## Step 4a: Growth track (steady compounders that swing hard)
 Candidates with `track: "growth"` climbed steadily for 2 years (smoothness R² ≥ 0.60, ≥ 20%/yr) despite big daily
 swings, which is typical of AI and tech leaders. Their plan already uses a wider stop (up to 15%), a smaller position (same

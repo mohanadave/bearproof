@@ -87,3 +87,23 @@ def evaluate(spy_last=None, spy_prev=None, spy_sma50=None, spy_sma200=None, spy_
         return done("RISK_ON")
     reasons.append("no stress, but trend/breadth not convincing")
     return done("NEUTRAL")
+
+
+ORDER = ["RISK_ON", "NEUTRAL", "CAUTION", "RISK_OFF", "CRASH", "UNKNOWN"]
+
+
+def apply_mode(g: dict, mode: str) -> dict:
+    """User override: 'defensive' never sizes above RISK_OFF; 'bold' relaxes one notch, but CRASH/UNKNOWN stay closed."""
+    if not g or mode in (None, "auto"):
+        return g
+    state = g.get("state", "UNKNOWN")
+    new = state
+    if mode == "defensive" and ORDER.index(state) < ORDER.index("RISK_OFF"):
+        new = "RISK_OFF"
+    elif mode == "bold" and state in ("CAUTION", "RISK_OFF"):
+        new = ORDER[ORDER.index(state) - 1]
+    if new == state:
+        return dict(g, mode=mode)
+    m, n, rule = POLICY[new]
+    return dict(g, state=new, size_multiplier=m, max_new_buys=n, rule=rule + f" (your '{mode}' setting; market says {state})",
+                market_state=state, mode=mode)

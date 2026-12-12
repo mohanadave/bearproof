@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import advice, horizons, lab, patterns, quant, risk as risk_mod
+from . import advice, edge, factors, horizons, lab, patterns, quant, risk as risk_mod
 from .config import DATA, PORTFOLIO_FILE, load_config, read_json, stamp, write_json
 from .data import about, download, etf_about, frame, short_name
 from .indicators import phases, rsi
@@ -397,6 +397,16 @@ def build_one(tk: str, px: pd.DataFrame, spy: pd.Series, cfg: dict, gate: dict, 
         d["longterm"] = horizons.outlook(c, f, t, cfg["capital_usd"], R["risk_per_trade_pct"], gate.get("size_multiplier") or 0.5)
     except Exception as e:
         d["longterm"] = dict(error=str(e)[:120])
+    try:
+        d["factors"] = factors.evaluate(tk, c, t, f, f.get("sector"))
+    except Exception as e:
+        d["factors"] = []
+        print(f"[dossier] {tk} factors failed: {e}", file=sys.stderr)
+    try:
+        d["edge"] = dict(short=edge.short_edge(df, plan), long=edge.long_edge(c, spy))
+    except Exception as e:
+        d["edge"] = {}
+        print(f"[dossier] {tk} edge failed: {e}", file=sys.stderr)
     d["marks"] = scorecard(d)
     d["verdict"] = verdict(d["marks"])
     try:

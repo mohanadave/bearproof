@@ -67,11 +67,35 @@ def _merge(base: dict, over: dict) -> dict:
     return out
 
 
+PROFILES = {
+    # Every profile keeps the 10% hard circuit breaker; only how fast you get there changes.
+    "conservative": dict(label="Conservative", risk=dict(risk_per_trade_pct=0.5, max_total_open_risk_pct=3.0, max_positions=6,
+                         max_stop_distance_pct=6.0, max_risk_factor=5.0), growth_track=dict(max_positions=1),
+                         note="Half-size trades, tight stops, max 3% at risk. For capital you can't afford to lose."),
+    "balanced": dict(label="Balanced", risk={}, growth_track={},
+                     note="1% risk per trade, max 5% at risk, stops ≤ 8%. The default."),
+    "aggressive": dict(label="Aggressive", risk=dict(risk_per_trade_pct=1.5, max_total_open_risk_pct=8.0, max_positions=10,
+                       max_stop_distance_pct=10.0, max_risk_factor=8.0, max_per_sector=3), growth_track=dict(max_positions=4),
+                       note="1.5% per trade, max 8% at risk, wider stops. Bigger swings; still capped by the 10% breaker."),
+}
+GATE_MODES = {
+    "auto": "Follow the market gate (recommended).",
+    "defensive": "Always defensive: half size, max 2 new buys, whatever the market does.",
+    "bold": "One notch bolder in shaky markets. Never overrides crash or missing data.",
+}
+
+
 def load_config() -> dict:
     user = {}
     if CONFIG_FILE.exists():
         user = json.loads(CONFIG_FILE.read_text())
-    return _merge(DEFAULTS, user)
+    cfg = _merge(DEFAULTS, user)
+    prof = PROFILES.get(cfg.get("profile", "balanced"), PROFILES["balanced"])
+    cfg["risk"] = dict(cfg["risk"], **prof["risk"])
+    cfg["growth_track"] = dict(cfg["growth_track"], **prof["growth_track"])
+    cfg.setdefault("profile", "balanced")
+    cfg.setdefault("gate_mode", "auto")
+    return cfg
 
 
 def ensure_home() -> None:
